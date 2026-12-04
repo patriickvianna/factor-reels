@@ -40,4 +40,4 @@ Referência aprovada: Release `explica-airfryer-cinema-20261204-2003`. A receita
 10. **Conferir** um mosaico de quadros: gancho legível, títulos sem quebrar linha, close sem atravessar peça, cartelas legíveis. Depois mande ao PTK.
 
 ## Regra de evolução
-Todo modelo novo aprovado na versão final vira uma skill como esta.
+Um modelo novo aprovado só vira skill depois que o PTK validar e autorizar explicitamente. Ao chegar à versão final, ofereça e espere a autorização; nunca crie sozinho.
