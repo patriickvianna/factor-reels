@@ -2,6 +2,7 @@
 // Legenda: padrão de rede social e YouTube (decisão do PTK), embaixo, dentro da área segura;
 // a palavra dita fica destacada no instante em que é falada.
 import React from "react";
+import { loadFont } from "@remotion/fonts";
 import { ThreeCanvas } from "@remotion/three";
 import { AbsoluteFill, Audio, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
 import { FONT, SAFE, SAFE_W, loadBrandFonts } from "../theme";
@@ -31,24 +32,34 @@ const chunk = (words: Word[], max = 34): Word[][] => {
   return out;
 };
 
+// Legenda v2 (aprovada pelo PTK em 04/12): Inter no texto e Instrument Serif itálico na palavra-chave
+// (as duas com licença OFL, uso comercial livre). Cada palavra entra saindo de um desfoque no instante
+// em que é falada; o bloco fica centralizado embaixo, dentro da área segura.
+loadFont({ family: "Inter", url: staticFile("fonts/inter-latin-500-normal.woff2"), weight: "500" });
+loadFont({ family: "Inter", url: staticFile("fonts/inter-latin-600-normal.woff2"), weight: "600" });
+loadFont({ family: "Instrument Serif", url: staticFile("fonts/instrument-serif-latin-400-italic.woff2"), weight: "400", style: "italic" });
+
+type CapWord = Word & { destaque?: boolean };
+
 const Captions: React.FC<{ lines: Line[] }> = ({ lines }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const t = frame / fps;
-  const ln = lines.find((l) => t >= l.start - 0.05 && t < l.end + 0.3);
+  const ln = lines.find((l) => t >= l.start - 0.05 && t < l.end + 0.35);
   if (!ln?.words?.length) return null;
-  const blocks = chunk(ln.words);
-  const block = blocks.find((b) => t < b[b.length - 1].end + 0.2) ?? blocks[blocks.length - 1];
-  const appear = ramp(t, block[0].start - 0.08, 0.16);
+  const blocks = chunk(ln.words, 26);
+  const block = (blocks.find((b) => t < b[b.length - 1].end + 0.25) ?? blocks[blocks.length - 1]) as CapWord[];
   return (
-    <div style={{ position: "absolute", left: SAFE.left, width: SAFE_W + 120, top: 1235, fontFamily: FONT, fontWeight: 700, fontSize: 58,
-      lineHeight: 1.3, letterSpacing: "-0.01em", opacity: appear, textShadow: "0 2px 14px rgba(0,0,0,.55)" }}>
+    <div style={{ position: "absolute", left: 90, right: 150, top: 1335, textAlign: "center", fontFamily: "Inter", fontWeight: 600,
+      fontSize: 64, lineHeight: 1.18, letterSpacing: "-0.015em", color: N.text, textShadow: "0 2px 16px rgba(0,0,0,.6)" }}>
       {block.map((w, i) => {
-        const now = t >= w.start && t < w.end + 0.04;
-        const said = t >= w.start;
+        const k = ramp(t, w.start - 0.06, 0.2); // entra com a fala
+        const serif = Boolean(w.destaque);
         return (
-          <span key={i} style={{ color: now ? N.hiText : said ? N.text : N.dim, background: now ? N.hi : "transparent",
-            borderRadius: 8, padding: "0 8px", marginLeft: -8, marginRight: 6, textShadow: now ? "none" : undefined }}>
+          <span key={i} style={{ display: "inline-block", marginRight: "0.26em", opacity: k, filter: `blur(${(1 - k) * 10}px)`,
+            transform: `translateY(${(1 - k) * 8}px)`,
+            ...(serif ? { fontFamily: "Instrument Serif", fontStyle: "italic", fontWeight: 400, fontSize: "1.18em", color: "#E3D8C8",
+              letterSpacing: "0" } : {}) }}>
             {w.text}
           </span>
         );
@@ -110,7 +121,7 @@ export const Explica: React.FC<ExplicaProps> = (p) => {
         {p.tema === "airfryer" ? <AirFryer3D cues={p.cues} /> : null}
       </ThreeCanvas>
       {/* escurece de leve o pé da tela, para a legenda ler bem sobre qualquer fundo */}
-      <AbsoluteFill style={{ background: "linear-gradient(180deg, rgba(0,0,0,0) 58%, rgba(0,0,0,.5) 72%, rgba(0,0,0,.5) 100%)" }} />
+      <AbsoluteFill style={{ background: "linear-gradient(180deg, rgba(0,0,0,0) 60%, rgba(0,0,0,.62) 74%, rgba(0,0,0,.62) 100%)" }} />
       <Title titulo={p.titulo} cues={p.cues} handle={p.handle} />
       <Chip cues={p.cues} />
       <Captions lines={p.lines} />

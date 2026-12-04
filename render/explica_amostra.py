@@ -171,6 +171,9 @@ def build(tema: str, outdir: Path) -> dict:
             k = _norm(w["text"])
             if k in cue_words and cue_words[k] not in cues:
                 cues[cue_words[k]] = w["start"]
+            # legenda v2: palavra-chave (a que dispara um movimento, com 4+ letras) e números em itálico com serifa
+            if (k in cue_words and len(k) >= 4) or re.fullmatch(r"\d[\d.,%]*", k or ""):
+                w["destaque"] = True
     missing = sorted({v for _, _, c in cfg["linhas"] for v in c.values()} - set(cues))
     assert not missing, f"cues sem palavra: {missing}"
     final = _mix(raw, duration, outdir)
