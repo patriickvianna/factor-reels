@@ -9,6 +9,7 @@ on:
     inputs:
       tema: { description: "Tema (airfryer ou coracao)", default: "airfryer" }
       partes: { description: "Em quantas máquinas dividir (4 a 8)", default: "6" }
+      estilo: { description: "Edição: cinema (cortes e títulos), jogo (HUD de missão) ou vazio (antigo)", default: "cinema" }
       preparo_run: { description: "Reaproveitar a voz de outra rodada (nº da rodada; vazio = gerar de novo)", default: "" }
       voz: { description: "Voz (gm_achird = Gemini Achird; cb_dora = Chatterbox)", default: "gm_achird" }
       so_voz: { description: "Só a voz + vídeo simples de sincronia (sem render 3D)", type: boolean, default: false }
@@ -106,7 +107,7 @@ jobs:
         run: |
           npm ci --no-audit --no-fund && npx remotion browser ensure
           sed -i "s|\"audio_file\": \"[^\"]*\"|\"audio_file\": \"$GITHUB_WORKSPACE/out/voz.wav\"|" ../out/props.json
-          REMOTION_GL=swangle REMOTION_CONCURRENCY=3 node render-explica.mjs ../out/props.json ../p${{ matrix.parte }}.mp4 --part=${{ matrix.parte }}/${{ inputs.partes }}
+          ESTILO="${{ inputs.estilo }}" REMOTION_GL=swangle REMOTION_CONCURRENCY=3 node render-explica.mjs ../out/props.json ../p${{ matrix.parte }}.mp4 --part=${{ matrix.parte }}/${{ inputs.partes }}
       - uses: actions/upload-artifact@v4
         with: { name: "parte-${{ matrix.parte }}", path: "p${{ matrix.parte }}.mp4" }
 
@@ -127,5 +128,5 @@ jobs:
         run: bash remotion/join-explica.sh partes out/voz.wav "explica-${{ inputs.tema }}.mp4"
       - name: Guardar como Release
         run: |
-          tag="explica-${{ inputs.tema }}-$(date +%Y%m%d-%H%M)"
+          tag="explica-${{ inputs.tema }}-${{ inputs.estilo || 'antigo' }}-$(date +%Y%m%d-%H%M)"
           gh release create "$tag" "explica-${{ inputs.tema }}.mp4" --title "Amostra 3D: ${{ inputs.tema }}" --notes "Reels explicativo 3D (GUT #112)." --latest=false

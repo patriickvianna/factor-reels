@@ -23,6 +23,8 @@ if (props.audio_file) {
   props.audio = rel;
   delete props.audio_file;
 }
+if (process.env.ESTILO) props.estilo = process.env.ESTILO;
+if (process.env.SEM_GANCHO) delete props.gancho_file;
 if (props.gancho_file) {
   // caminho relativo ao props.json (vem junto no artefato "preparo")
   const src = path.resolve(path.dirname(propsFile), props.gancho_file);
@@ -36,6 +38,16 @@ const chromiumOptions = { gl: process.env.REMOTION_GL || "angle" };
 const composition = await selectComposition({ serveUrl, id: process.env.REMOTION_COMP || "Explica3D", inputProps: props, browserExecutable, chromiumOptions });
 const common = { serveUrl, composition, inputProps: props, browserExecutable, chromiumOptions, licenseKey: "free-license" };
 
+if (opt.stills) {
+  // várias fotos de uma vez, para conferir a edição: --stills=1.6,4,9:/pasta/prefixo
+  const [lista, prefixo] = opt.stills.split(":");
+  for (const sec of lista.split(",")) {
+    const frame = Math.min(composition.durationInFrames - 1, Math.round(Number(sec) * 30));
+    await renderStill({ ...common, output: `${prefixo}_${sec}.jpg`, frame, imageFormat: "jpeg", jpegQuality: 85 });
+  }
+  console.log(JSON.stringify({ ok: true, stills: lista }));
+  process.exit(0);
+}
 if (opt.still) {
   const [sec, file] = opt.still.split(":");
   const frame = Math.min(composition.durationInFrames - 1, Math.round(Number(sec) * 30));

@@ -11,5 +11,6 @@ export type ExplicaProps = {
   audio: string;
   duration: number;
   handle: string;
+  estilo?: string; // "cinema" (edição com cortes e títulos) ou "jogo" (HUD de missão); vazio = modelo antigo
   gancho?: string; // clipe real dos primeiros segundos (Pixabay), já vertical
 };

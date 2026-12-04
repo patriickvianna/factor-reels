@@ -127,6 +127,74 @@ function cameraAt(t: number, cue: (k: string) => number): Cam {
   return c;
 }
 
+// Câmera de EDIÇÃO (pedido do PTK em 04/12, aula do Reel de referência): em vez de um passeio contínuo,
+// planos curtos com corte seco a cada 2–3 s, cada plano com seu próprio movimento (dolly/órbita),
+// "soco" de zoom na entrada do plano e tremida nos momentos de impacto (200 °C, o erro).
+type Shot = { at: number; a: Cam; b: Cam; dur?: number };
+const easeOut = (x: number) => 1 - Math.pow(1 - clamp01(x), 3);
+const C = (az: number, el: number, dist: number, ty: number): Cam => ({ az, el, dist, ty });
+export const hookEnd = (cue: (k: string) => number) => Math.min(cue("hook_air") + 0.55, 3.2);
+
+function shotsEdicao(cue: (k: string) => number): Shot[] {
+  const he = hookEnd(cue);
+  const list: Shot[] = [
+    // gancho: macro nas batatas com a resistência em brasa, puxando para trás rápido
+    { at: 0, a: C(0.3, 0.46, 3.3, 0.8), b: C(0.5, 0.34, 7.0, 1.1), dur: 1.5 },
+    // "Nunca fritou": corta para a air fryer fechada, de baixo, heroica
+    { at: he, a: C(-0.62, 0.04, 6.8, 1.0), b: C(-0.4, 0.1, 7.6, 1.05) },
+    { at: cue("corte") - 0.08, a: C(0.95, 0.24, 8.2, 1.1), b: C(0.22, 0.3, 7.0, 1.15) },
+    { at: cue("coil") - 0.08, a: C(0.05, 1.05, 4.6, 1.5), b: C(0.3, 0.95, 4.1, 1.5) },
+    { at: cue("hot") - 0.05, a: C(-0.18, 0.5, 3.9, 1.7), b: C(0.06, 0.55, 3.4, 1.7) },
+    { at: cue("fan") - 0.08, a: C(0.42, 0.3, 4.4, 1.7), b: C(0.12, 0.34, 4.9, 1.65) },
+    { at: cue("push") - 0.05, a: C(-0.3, 0.36, 6.0, 1.4), b: C(-0.18, 0.3, 6.5, 1.3) },
+    { at: cue("down") - 0.08, a: C(-0.6, 0.1, 6.4, 1.0), b: C(-0.36, 0.15, 6.9, 1.0) },
+    { at: cue("bottom") - 0.05, a: C(0.12, 0.06, 4.8, 0.45), b: C(0.26, 0.1, 5.2, 0.5) },
+    { at: cue("up") - 0.05, a: C(0.32, 0.3, 5.0, 0.9), b: C(0.5, 0.36, 5.6, 1.0) },
+    { at: cue("holes") - 0.05, a: C(-0.05, 0.42, 4.0, 0.8), b: C(0.08, 0.44, 3.5, 0.8) },
+    { at: cue("around") - 0.08, a: C(-0.85, 0.34, 6.2, 1.0), b: C(0.05, 0.38, 6.0, 1.0), dur: 2.6 },
+    { at: cue("brown") - 0.05, a: C(0.14, 0.36, 4.0, 0.75), b: C(0.3, 0.4, 3.5, 0.75) },
+    { at: cue("oil") - 0.05, a: C(0.62, 0.18, 8.2, 1.1), b: C(0.45, 0.22, 7.6, 1.1) },
+    { at: cue("crowd") - 0.05, a: C(0.32, 0.52, 4.1, 0.9), b: C(0.2, 0.5, 4.6, 0.9) },
+    { at: cue("block") - 0.05, a: C(-0.25, 0.3, 5.0, 0.9), b: C(-0.1, 0.32, 5.4, 0.9) },
+    { at: cue("soggy") - 0.05, a: C(0.0, 0.42, 4.0, 0.8), b: C(0.12, 0.44, 3.6, 0.8) },
+    { at: cue("parte2") - 0.05, a: C(0.95, 0.2, 8.6, 1.15), b: C(0.45, 0.2, 8.4, 1.15), dur: 4 },
+    { at: cue("end") - 0.05, a: C(0.55, 0.16, 8.8, 1.15), b: C(0.7, 0.18, 8.4, 1.15), dur: 4 },
+  ];
+  return list.filter((s) => s.at < 900).sort((x, y) => x.at - y.at);
+}
+
+// momentos de impacto: tremida curta que decai
+export const impactos = (cue: (k: string) => number) => [cue("hook_air") - 0.35, cue("hot"), cue("crowd"), cue("soggy")];
+
+function cameraEdicao(t: number, cue: (k: string) => number): Cam {
+  const shots = shotsEdicao(cue);
+  let i = 0;
+  for (let k = 0; k < shots.length; k++) if (t >= shots[k].at) i = k;
+  const s = shots[i];
+  const next = shots[i + 1]?.at ?? s.at + 6;
+  // plano longo demais? corta no meio para o outro lado (nunca mais de ~2,8 s sem corte)
+  const span = next - s.at;
+  const partes = Math.max(1, Math.ceil(span / 2.8));
+  const sub = Math.min(partes - 1, Math.floor(((t - s.at) / span) * partes));
+  const t0 = s.at + (span / partes) * sub;
+  const k = easeOut((t - t0) / (s.dur ?? Math.min(2.8, span / partes + 0.6)));
+  let c = { az: mix(s.a.az, s.b.az, k), el: mix(s.a.el, s.b.el, k), dist: mix(s.a.dist, s.b.dist, k), ty: mix(s.a.ty, s.b.ty, k) };
+  if (sub % 2 === 1) c = { ...c, az: -c.az * 0.9 + 0.15, dist: c.dist * 0.92 };
+  // soco de zoom na entrada de cada plano
+  const punch = 1 - easeOut((t - t0) / 0.28);
+  c.dist *= 1 + 0.09 * punch;
+  // tremida nos impactos
+  for (const at of impactos(cue)) {
+    const d = t - at;
+    if (d >= 0 && d < 0.45) {
+      const amp = (1 - d / 0.45) * 0.035;
+      c.az += Math.sin(t * 91) * amp;
+      c.el += Math.cos(t * 77) * amp * 0.7;
+    }
+  }
+  return c;
+}
+
 const CameraRig: React.FC<{ cam: Cam }> = ({ cam }) => {
   const { camera } = useThree();
   const x = Math.sin(cam.az) * Math.cos(cam.el) * cam.dist;
@@ -140,19 +208,22 @@ const CameraRig: React.FC<{ cam: Cam }> = ({ cam }) => {
 };
 
 // ---------- cena ----------
-export const AirFryer3D: React.FC<{ cues: Record<string, number> }> = ({ cues }) => {
+export const AirFryer3D: React.FC<{ cues: Record<string, number>; modo?: string }> = ({ cues, modo }) => {
+  const ed = modo === "cinema" || modo === "jogo";
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const t = frame / fps;
   const cue = (k: string) => cues[k] ?? 999;
 
   // corte: tira a metade da frente para mostrar o lado de dentro
-  const cut = ramp(t, cue("corte"), 1.2);
+  const he = hookEnd(cue);
+  const noGancho = ed && t < he;
+  const cut = noGancho ? 1 : ramp(t, cue("corte"), 1.2);
   const plane = useMemo(() => new THREE.Plane(new THREE.Vector3(0, 0, -1), 3), []);
   plane.constant = mix(3, 0.0, cut);
   const clip = useMemo(() => [plane], [plane]);
 
-  const heat = ramp(t, cue("coil"), 0.9) * (0.55 + 0.45 * ramp(t, cue("hot"), 0.8));
+  const heat = noGancho ? 1 : ramp(t, cue("coil"), 0.9) * (0.55 + 0.45 * ramp(t, cue("hot"), 0.8));
   const fanOn = ramp(t, cue("fan"), 0.8);
   const blocked = ramp(t, cue("block"), 0.8);
   const brown = ramp(t, cue("brown"), 2.2);
@@ -166,11 +237,12 @@ export const AirFryer3D: React.FC<{ cues: Record<string, number> }> = ({ cues })
     mix(AIR.down, AIR.bottom, ramp(t, cue("bottom"), 0.8)),
     mix(AIR.bottom, 1, ramp(t, cue("up"), 1.2)),
     ramp(t, cue("hook_air"), 0.5) * (1 - ramp(t, cue("hook_air") + 2.0, 0.6)) * 1.0,
+    noGancho ? 1 : 0,
   );
   const airOpacity = reveal > 0 ? 1 : 0;
   // no gancho o ar aparece um instante, antes de o ventilador "ligar" na explicação
   const hookFlash = ramp(t, cue("hook_air"), 0.5) * (1 - ramp(t, cue("hook_air") + 2.0, 0.6));
-  const airVis = Math.max(fanOn, hookFlash);
+  const airVis = noGancho ? 1 : Math.max(fanOn, hookFlash);
 
   const tex = useMemo(() => {
     const wall = holesTexture(28, 14);
@@ -180,7 +252,7 @@ export const AirFryer3D: React.FC<{ cues: Record<string, number> }> = ({ cues })
   }, []);
 
   // giro do ventilador: ângulo acumulado (integral da velocidade), igual em qualquer pedaço do render
-  const fanSpeed = (s: number) => 18 * ramp(s, cue("fan"), 0.8) * (1 - 0.65 * ramp(s, cue("block"), 0.8));
+  const fanSpeed = (s: number) => (ed && s < he ? 18 : 18 * ramp(s, cue("fan"), 0.8)) * (1 - 0.65 * ramp(s, cue("block"), 0.8));
   let fanAngle = 0;
   for (let f = 0; f <= frame; f++) fanAngle += fanSpeed(f / fps) / fps;
 
@@ -214,7 +286,7 @@ export const AirFryer3D: React.FC<{ cues: Record<string, number> }> = ({ cues })
   const raw = new THREE.Color("#E6D5A2");
   const golden = new THREE.Color("#A47546");
   const pale = new THREE.Color("#D9C58E");
-  const friesColor = raw.clone().lerp(golden, brown);
+  const friesColor = raw.clone().lerp(golden, noGancho ? 0.85 : brown);
   const extraColor = raw.clone().lerp(pale, soggy);
   const baseColorCrowded = friesColor.clone().lerp(pale, soggy * 0.8);
 
@@ -248,7 +320,7 @@ export const AirFryer3D: React.FC<{ cues: Record<string, number> }> = ({ cues })
     return pts;
   }, []);
 
-  const cam = cameraAt(t, cue);
+  const cam = ed ? cameraEdicao(t, cue) : cameraAt(t, cue);
   const coilColor = new THREE.Color("#5a5752").lerp(new THREE.Color("#d9773f"), heat);
   const coilEmissive = new THREE.Color("#c4501c").multiplyScalar(heat * 1.15);
 
