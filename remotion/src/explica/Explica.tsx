@@ -153,7 +153,7 @@ const Title: React.FC<{ titulo: string; cues: Record<string, number>; handle: st
         lineHeight: 1.05, color: N.text, opacity: inn * (1 - out), textShadow: "0 2px 18px rgba(0,0,0,.5)" }}>
         {titulo.split(" a ").length === 2 ? <>{titulo.split(" a ")[0]}<br />a {titulo.split(" a ")[1]}</> : titulo}
       </div>
-      <div style={{ position: "absolute", left: SAFE.left, top: 280, fontFamily: FONT, fontWeight: 500, fontSize: 40, color: N.text, opacity: end }}>
+      <div style={{ position: "absolute", left: SAFE.left, top: 270, fontFamily: FONT, fontWeight: 500, fontSize: 36, color: N.text, opacity: end * 0.9 }}>
         {handle}
       </div>
     </>
@@ -168,18 +168,20 @@ const Fim: React.FC<{ cues: Record<string, number> }> = ({ cues }) => {
   const a = ramp(t, cues.parte2 ?? 999, 0.4);
   const b = ramp(t, cues.end ?? 999, 0.4);
   if (a <= 0) return null;
+  // cartela com fundo escuro translúcido: lê bem sobre a cena 3D sem esconder tudo
   const card: React.CSSProperties = { position: "absolute", left: SAFE.left, width: SAFE_W, textAlign: "center", fontFamily: "Inter",
-    color: N.text, textShadow: "0 2px 18px rgba(0,0,0,.6)" };
+    color: N.text, background: "rgba(18,16,13,.78)", borderRadius: 28, padding: "34px 30px 38px", boxSizing: "border-box",
+    boxShadow: "0 18px 60px rgba(0,0,0,.45)", backdropFilter: "blur(6px)" };
   return (
     <>
-      <div style={{ ...card, top: 300, opacity: a * (1 - b), translate: `0 ${(1 - a) * 16}px` }}>
+      <div style={{ ...card, top: 360, opacity: a * (1 - b), translate: `0 ${(1 - a) * 16}px` }}>
         <div style={{ fontWeight: 500, fontSize: 34, letterSpacing: "0.12em", color: "#E6D2AC" }}>PARTE 2</div>
         <div style={{ fontWeight: 600, fontSize: 74, lineHeight: 1.08, marginTop: 10 }}>
           Air fryer <span style={{ fontFamily: "Instrument Serif", fontStyle: "italic", fontWeight: 400 }}>x</span> forno
         </div>
         <div style={{ fontWeight: 500, fontSize: 44, marginTop: 14, opacity: 0.9 }}>quem gasta menos luz?</div>
       </div>
-      <div style={{ ...card, top: 380, opacity: b, translate: `0 ${(1 - b) * 16}px` }}>
+      <div style={{ ...card, top: 360, opacity: b, translate: `0 ${(1 - b) * 16}px` }}>
         <div style={{ fontWeight: 600, fontSize: 64, lineHeight: 1.12 }}>
           Qual aparelho eu abro <span style={{ fontFamily: "Instrument Serif", fontStyle: "italic", fontWeight: 400, color: "#F1DDB4" }}>no próximo?</span>
         </div>
