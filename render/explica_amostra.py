@@ -246,6 +246,21 @@ def legenda_teste(props: dict, outdir: Path) -> Path:
     return out
 
 
+def _forca(raw: Path, lines: list) -> None:
+    """Intensidade de cada palavra (0 a 1), medida no volume da própria fala: a legenda cresce junto com a voz."""
+    a, sr = sf.read(raw, dtype="float32")
+    if a.ndim > 1:
+        a = a.mean(1)
+    ws = [w for ln in lines for w in ln["words"]]
+    db = []
+    for w in ws:
+        seg = a[int(w["start"] * sr): max(int(w["start"] * sr) + 1, int(w["end"] * sr))]
+        db.append(20 * np.log10(np.sqrt(np.mean(seg ** 2)) + 1e-6))
+    lo, hi = np.percentile(db, 10), np.percentile(db, 90)
+    for w, d in zip(ws, db):
+        w["forca"] = round(float(np.clip((d - lo) / max(hi - lo, 1e-3), 0, 1)), 2)
+
+
 def _mix(raw: Path, duration: float, outdir: Path) -> Path:
     """Voz tratada + trilha baixa que abaixa mais quando o locutor fala; volume final em LUFS."""
     trilha = outdir / "trilha.wav"
@@ -283,6 +298,7 @@ def build(tema: str, outdir: Path) -> dict:
             # legenda v2: palavra-chave (a que dispara um movimento, com 4+ letras) e números em itálico com serifa
             if (k in cue_words and len(k) >= 4) or re.fullmatch(r"\d[\d.,%]*", k or ""):
                 w["destaque"] = True
+    _forca(raw, lines)
     missing = sorted({v for _, _, c in cfg["linhas"] for v in c.values()} - set(cues))
     assert not missing, f"cues sem palavra: {missing}"
     final = _mix(raw, duration, outdir)

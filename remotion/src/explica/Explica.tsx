@@ -15,7 +15,7 @@ loadBrandFonts();
 // tons naturais, sem a paleta da Factor
 const N = { text: "#F2EDE4", dim: "rgba(242,237,228,.42)", hi: "#E6D2AC", hiText: "#1E1B17", chip: "rgba(24,22,19,.62)" };
 
-const chunk = (words: Word[], max = 34): Word[][] => {
+const _chunk = (words: Word[], max = 34): Word[][] => {
   const out: Word[][] = [];
   let cur: Word[] = [];
   let len = 0;
@@ -32,41 +32,89 @@ const chunk = (words: Word[], max = 34): Word[][] => {
   return out;
 };
 
-// Legenda v2 (aprovada pelo PTK em 04/12): Inter no texto e Instrument Serif itálico na palavra-chave
-// (as duas com licença OFL, uso comercial livre). Cada palavra entra saindo de um desfoque no instante
-// em que é falada; o bloco fica centralizado embaixo, dentro da área segura.
+// Fontes da legenda: Inter no texto e Instrument Serif itálico na palavra-chave (licença OFL, uso comercial livre).
 loadFont({ family: "Inter", url: staticFile("fonts/inter-latin-500-normal.woff2"), weight: "500" });
 loadFont({ family: "Inter", url: staticFile("fonts/inter-latin-600-normal.woff2"), weight: "600" });
 loadFont({ family: "Instrument Serif", url: staticFile("fonts/instrument-serif-latin-400-italic.woff2"), weight: "400", style: "italic" });
 
-type CapWord = Word & { destaque?: boolean };
+type CapWord = Word & { destaque?: boolean; forca?: number };
+
+// Legenda v3 (pedido do PTK em 04/12, no estilo do vídeo de referência):
+// - uma palavra por vez, numa linha só, sempre no mesmo lugar: a próxima só aparece quando é falada e substitui a anterior,
+//   nada acumula nem sobe para o meio da tela;
+// - palavras curtas sem pontuação (até 2 letras: "e", "um", "a") grudam na seguinte, para não piscar;
+// - respeita a pontuação: vírgula e ponto somem da tela, mas o ponto segura a palavra durante a pausa da frase;
+//   "?" e "!" ficam visíveis e mudam a entrada (pergunta inclina, exclamação dá um soco);
+// - intensidade: o tamanho acompanha o volume da voz naquela palavra (forca, medida no áudio).
+type Unit = { text: string; start: number; end: number; forca: number; destaque: boolean; pont: string };
+
+const units = (lines: Line[]): Unit[] => {
+  const out: Unit[] = [];
+  let carry: CapWord[] = [];
+  for (const ln of lines) {
+    for (const w of (ln.words ?? []) as CapWord[]) {
+      const pont = (w.text.match(/[.,:;!?…]+$/) ?? [""])[0];
+      const limpa = w.text.replace(/[.,:;…]+$/, "");
+      // nomes compostos ficam juntos ("air fryer")
+      const composto = /^air$/i.test(limpa);
+      if (!pont && (composto || (limpa.replace(/[^\p{L}\p{N}]/gu, "").length <= 2 && !/\d/.test(limpa)))) {
+        carry.push({ ...w, text: limpa });
+        continue;
+      }
+      const grupo = [...carry, { ...w, text: limpa }];
+      carry = [];
+      out.push({ text: grupo.map((g) => g.text).join(" "), start: grupo[0].start, end: w.end,
+        forca: Math.max(...grupo.map((g) => g.forca ?? 0.5)), destaque: Boolean(w.destaque), pont });
+    }
+  }
+  if (carry.length) out.push({ text: carry.map((g) => g.text).join(" "), start: carry[0].start, end: carry[carry.length - 1].end,
+    forca: 0.5, destaque: false, pont: "" });
+  return out;
+};
 
 const Captions: React.FC<{ lines: Line[] }> = ({ lines }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const t = frame / fps;
-  const ln = lines.find((l) => t >= l.start - 0.05 && t < l.end + 0.35);
-  if (!ln?.words?.length) return null;
-  const blocks = chunk(ln.words, 26);
-  const block = (blocks.find((b) => t < b[b.length - 1].end + 0.25) ?? blocks[blocks.length - 1]) as CapWord[];
+  const us = React.useMemo(() => units(lines), [lines]);
+  const idx = us.findIndex((u, i) => t >= u.start - 0.03 && t < (us[i + 1]?.start ?? Infinity) - 0.03);
+  if (idx < 0) return null;
+  const u = us[idx];
+  const nxt = us[idx + 1];
+  // fim de frase com pausa longa: segura a palavra um pouco e limpa a tela até a próxima frase
+  const fimFrase = /[.!?]/.test(u.pont) && nxt && nxt.start - u.end > 0.35;
+  if (t > u.end + (fimFrase ? 0.3 : 0.6) && (!nxt || fimFrase)) return null;
+  const k = ramp(t, u.start - 0.03, 0.12); // entrada curta, sem atrapalhar
+  const exc = u.pont.includes("!");
+  const perg = u.pont.includes("?");
+  const base = 0.95 + 0.14 * u.forca + (exc ? 0.1 : 0);
+  const pop = 1 + (exc ? 0.22 : 0.08) * Math.sin(Math.PI * Math.min(1, k)) ; // pequeno "soco" na entrada
+  const escala = base * (0.86 + 0.14 * k) * pop;
+  const texto = u.text + (exc ? "!" : perg ? "?" : "");
+  const serif = u.destaque;
+  const tamanho = Math.min(96, Math.max(60, 900 / Math.max(6, texto.length) * 1.45));
   return (
-    <div style={{ position: "absolute", left: 90, right: 150, top: 1335, textAlign: "center", fontFamily: "Inter", fontWeight: 600,
-      fontSize: 64, lineHeight: 1.18, letterSpacing: "-0.015em", color: N.text, textShadow: "0 2px 16px rgba(0,0,0,.6)" }}>
-      {block.map((w, i) => {
-        const k = ramp(t, w.start - 0.06, 0.2); // entra com a fala
-        const serif = Boolean(w.destaque);
-        return (
-          <span key={i} style={{ display: "inline-block", marginRight: "0.26em", opacity: k, filter: `blur(${(1 - k) * 10}px)`,
-            transform: `translateY(${(1 - k) * 8}px)`,
-            ...(serif ? { fontFamily: "Instrument Serif", fontStyle: "italic", fontWeight: 400, fontSize: "1.18em", color: "#E3D8C8",
-              letterSpacing: "0" } : {}) }}>
-            {w.text}
-          </span>
-        );
-      })}
+    <div style={{ position: "absolute", left: 0, right: 0, top: 1360, height: 140, display: "flex", alignItems: "center",
+      justifyContent: "center", pointerEvents: "none" }}>
+      <span style={{ display: "inline-block", whiteSpace: "nowrap", fontFamily: serif ? "Instrument Serif" : "Inter",
+        fontStyle: serif ? "italic" : "normal", fontWeight: serif ? 400 : 600, fontSize: serif ? tamanho * 1.15 : tamanho,
+        letterSpacing: serif ? "0" : "-0.015em", color: serif || exc || perg ? "#F1DDB4" : N.text,
+        textShadow: "0 3px 18px rgba(0,0,0,.7), 0 1px 3px rgba(0,0,0,.6)", opacity: Math.min(1, k * 1.6),
+        transform: `scale(${escala.toFixed(3)}) rotate(${perg ? (1 - k) * -4 : 0}deg)`, transformOrigin: "50% 60%" }}>
+        {texto}
+      </span>
     </div>
   );
 };
+
+// Só a legenda sobre fundo escuro, com a voz: para conferir sincronia e estilo sem render 3D.
+export const LegendaTeste: React.FC<ExplicaProps> = (p) => (
+  <AbsoluteFill style={{ background: "#16140f" }}>
+    <AbsoluteFill style={{ background: "linear-gradient(180deg, rgba(0,0,0,0) 60%, rgba(0,0,0,.62) 74%, rgba(0,0,0,.62) 100%)" }} />
+    <Captions lines={p.lines} />
+    {p.audio ? <Audio src={staticFile(p.audio)} /> : null}
+  </AbsoluteFill>
+);
 
 const LABELS: [string, string][] = [
   ["coil", "Resistência · até 200 °C"],

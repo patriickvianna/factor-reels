@@ -24,7 +24,7 @@ if (props.audio_file) {
   delete props.audio_file;
 }
 const chromiumOptions = { gl: process.env.REMOTION_GL || "angle" };
-const composition = await selectComposition({ serveUrl, id: "Explica3D", inputProps: props, browserExecutable, chromiumOptions });
+const composition = await selectComposition({ serveUrl, id: process.env.REMOTION_COMP || "Explica3D", inputProps: props, browserExecutable, chromiumOptions });
 const common = { serveUrl, composition, inputProps: props, browserExecutable, chromiumOptions, licenseKey: "free-license" };
 
 if (opt.still) {
