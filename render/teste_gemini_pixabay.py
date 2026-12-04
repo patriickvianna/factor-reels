@@ -70,19 +70,30 @@ def voz(out: Path) -> list[str]:
     return feitos
 
 
+UA = {"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) FactorOfertas/1.0"}
+
+
+def _get(url: str, timeout: int = 60) -> bytes:
+    with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=timeout) as r:
+        return r.read()
+
+
 def clipes(out: Path) -> list[str]:
-    key = os.environ["PIXABAY_API_KEY"]
+    key = os.environ["PIXABAY_API_KEY"].strip()
     feitos = []
     for termo in PIXABAY_BUSCAS:
         q = urllib.parse.urlencode({"key": key, "q": termo, "video_type": "film", "per_page": 5, "safesearch": "true"})
-        with urllib.request.urlopen(f"https://pixabay.com/api/videos/?{q}", timeout=60) as r:
-            hits = json.loads(r.read()).get("hits", [])
+        try:
+            hits = json.loads(_get(f"https://pixabay.com/api/videos/?{q}")).get("hits", [])
+        except urllib.error.HTTPError as e:
+            print(f"pixabay {termo}: HTTP {e.code} {e.read().decode(errors='ignore')[:200]}", flush=True)
+            continue
         for h in hits[:2]:
             v = h["videos"].get("medium") or h["videos"].get("small")
             if not v or not v.get("url"):
                 continue
             nome = f"clipe-{termo.replace(' ', '-')}-{h['id']}.mp4"
-            urllib.request.urlretrieve(v["url"], out / nome)
+            (out / nome).write_bytes(_get(v["url"], 120))
             feitos.append(nome)
             print(f"clipe {termo}: id {h['id']}, {h.get('duration')} s, tags: {h.get('tags')}", flush=True)
     return feitos
@@ -91,7 +102,7 @@ def clipes(out: Path) -> list[str]:
 if __name__ == "__main__":
     out = Path(sys.argv[1] if len(sys.argv) > 1 else "out/teste")
     out.mkdir(parents=True, exist_ok=True)
-    v = voz(out)
+    v = [] if os.environ.get("PULAR_VOZ") else voz(out)
     c = clipes(out)
     print(json.dumps({"vozes": v, "clipes": c}))
     if not v and not c:
