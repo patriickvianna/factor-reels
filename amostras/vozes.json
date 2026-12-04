@@ -1,0 +1,14 @@
+{
+  "gut": 136,
+  "modelo": "gemini-2.5-flash-preview-tts",
+  "narrador": "Achird",
+  "vozes_lu": ["Leda", "Sulafat", "Kore"],
+  "estilo": "Leia em português do Brasil, com sotaque brasileiro neutro. É uma historinha curta de rede social: o Narrador fala como um criador de conteúdo contando para um amigo, tom de conversa e ritmo ágil; a Lu é uma jovem animada que depois leva um susto, natural e sem exagero. Ninguém grita. Diálogo:",
+  "falas": [
+    ["Narrador", "A Lu achou um cupom de cinquenta reais pro doze do doze."],
+    ["Lu", "Cinquenta reais de desconto?! Vou guardar pro dia certinho."],
+    ["Narrador", "Só que ela não leu a letra miúda."],
+    ["Lu", "Como assim venceu ontem? Hoje ainda é dia onze!"],
+    ["Narrador", "Cupom tem validade própria. Confere a data antes de guardar."]
+  ]
+}

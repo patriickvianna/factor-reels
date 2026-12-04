@@ -1,0 +1,25 @@
+# Amostras de voz das historinhas 3D (GUT #136): Achird narrando + 1 voz feminina por faixa.
+# Dispara quando amostras/vozes.json muda (ou à mão). Usa 1 pedido do Gemini por voz testada.
+name: Vozes (amostra)
+on:
+  push:
+    branches: [main]
+    paths: ["amostras/vozes.json"]
+  workflow_dispatch: {}
+permissions:
+  contents: write
+jobs:
+  vozes:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update -q && sudo apt-get install -y -q ffmpeg
+      - run: python3 amostras/vozes_amostra.py amostras/vozes.json
+      - name: Guardar como Release
+        run: |
+          tag="vozes-amostra-$(date +%Y%m%d-%H%M)"
+          gh release create "$tag" amostras/saida/*.mp3 amostras/saida/pedidos.txt --title "Amostras de voz (GUT #136)" --notes "Narrador: Achird. Lu: uma voz por faixa." --latest=false
