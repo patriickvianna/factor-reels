@@ -3,6 +3,8 @@
 Uso local: python render/explica_amostra.py airfryer out/explica   →  out/explica/props.json + voz.wav
 
 Voz (EXPLICA_VOZ):
+  - gm_achird (padrão desde 04/12): Gemini-TTS, voz Achird, texto inteiro numa chamada; o Whisper dá o instante
+    de cada palavra. Precisa de GEMINI_API_KEY (segredo do GitHub).
   - cb_dora (padrão, decisão do PTK em 27/11): Chatterbox com o timbre da Dora; o instante de cada palavra
     vem do Whisper (asr.py), que ouve a fala gerada. Roda no GitHub (modelos em cache).
   - pm_alex/pf_dora: Kokoro (reserva, sotaque de estrangeiro). Cada trecho entre vírgulas/pontos é falado
@@ -27,7 +29,7 @@ import trilha_explica  # noqa: E402
 
 SR = 24000
 MODEL = os.environ.get("KOKORO_DIR", "/home/claude/models")
-VOICE = os.environ.get("EXPLICA_VOZ", "cb_dora")
+VOICE = os.environ.get("EXPLICA_VOZ", "gm_achird")
 LUFS = -12.0
 SPEED = 1.06
 
@@ -36,18 +38,25 @@ SPEED = 1.06
 TEMAS = {
     "airfryer": {
         "titulo": "Como funciona a air fryer",
+        # roteiro v2 (aprovado pelo PTK em 04/12, GUT #125): gancho contrariando o senso comum, promessa de um erro,
+        # explicação, revelação do erro, pergunta da parte 2 e pedido de tema nos comentários
         "linhas": [
-            ("A air fryer não frita nada. Ela assa com vento quente.", "A ér fráier não frita nada. Ela assa com vento quente.", {"vento": "hook_air"}),
-            ("Em cima fica uma resistência, igual à de um forno, que esquenta até 200 graus.",
-             "Em cima fica uma resistência, igual à de um forno, que esquenta até duzentos graus.",
-             {"em": "corte", "resistência": "coil", "esquenta": "hot"}),
-            ("Logo acima, um ventilador gira rápido e empurra o calor para baixo.", None, {"ventilador": "fan", "empurra": "push"}),
-            ("O ar desce pelas laterais, bate no fundo e sobe por dentro do cesto.", None, {"desce": "down", "fundo": "bottom", "sobe": "up"}),
-            ("Como o cesto é furado, o vento quente passa por todos os lados da comida.", None, {"furado": "holes", "todos": "around"}),
-            ("Aí a casca seca e doura, como na fritura, com pouco ou nenhum óleo.", None, {"doura": "brown", "óleo": "oil"}),
-            ("Por isso não lote o cesto: sem espaço, o ar não circula e a batata sai murcha.", None,
-             {"lote": "crowd", "circula": "block", "murcha": "soggy"}),
-            ("Salva para lembrar e segue a Factor para entender as coisas da sua casa.", None, {"salva": "end"}),
+            ("Sua air fryer não frita. Nunca fritou.", None, {"frita": "hook_air"}),
+            ("E tem um erro que quase todo mundo comete. Já já eu te mostro.", None, {"erro": "corte"}),
+            ("Em cima tem uma resistência, igual à do forno, que chega a 200 graus.",
+             "Em cima tem uma resistência, igual à do forno, que chega a duzentos graus.",
+             {"resistência": "coil", "chega": "hot"}),
+            ("Colado nela, um ventilador gira rápido e joga esse calor pra baixo.", None, {"ventilador": "fan", "joga": "push"}),
+            ("O ar desce pelas laterais, bate no fundo e sobe por dentro do cesto.", None,
+             {"desce": "down", "fundo": "bottom", "sobe": "up", "cesto": "holes"}),
+            ("Ele seca a superfície da comida, e é isso que deixa crocante. Quase sem óleo.", None,
+             {"seca": "around", "crocante": "brown", "óleo": "oil"}),
+            ("Agora o erro: encher o cesto. Sem espaço, o ar não passa, a batata cozinha no vapor e sai murcha.", None,
+             {"encher": "crowd", "passa": "block", "murcha": "soggy"}),
+            ("Na parte 2: air fryer ou forno, quem gasta menos luz? Comenta seu palpite.",
+             "Na parte dois: air fryer ou forno, quem gasta menos luz? Comenta seu palpite.",
+             {"parte": "parte2", "palpite": "pergunta"}),
+            ("E me diz qual aparelho da sua casa você quer ver por dentro.", None, {"aparelho": "end"}),
         ],
     },
 }
@@ -138,6 +147,105 @@ def _voz_chatterbox(cfg: dict, outdir: Path) -> tuple[Path, list, float]:
     return raw, lines, tl["duration"]
 
 
+# Gemini-TTS (decisão do PTK em 04/12: voz Achird). O texto inteiro vai numa chamada só, para a fala sair corrida,
+# e o Whisper ouve o resultado para dar o instante de cada palavra da legenda (é isso que sincroniza legenda e quadros).
+GEMINI_MODEL = os.environ.get("GEMINI_TTS_MODEL", "gemini-2.5-flash-preview-tts")
+GEMINI_ESTILO = (
+    "Leia em português do Brasil, com sotaque brasileiro neutro, como um criador de conteúdo explicando uma curiosidade "
+    "para um amigo: tom de conversa, volume normal, ritmo ágil e fluido, sem gritar, sem exagero e sem pausas longas "
+    "entre as frases. A primeira frase é um gancho: diga com convicção. Texto:\n"
+)
+GEMINI_MAX_WER = 0.15
+
+
+def _gemini_pcm(texto: str, voice: str) -> np.ndarray:
+    import base64
+    import time
+    import urllib.error
+    import urllib.request
+    key = os.environ["GEMINI_API_KEY"]
+    url = f"https://generativelanguage.googleapis.com/v1beta/models/{GEMINI_MODEL}:generateContent?key={key}"
+    body = {"contents": [{"parts": [{"text": GEMINI_ESTILO + texto}]}],
+            "generationConfig": {"responseModalities": ["AUDIO"],
+                                 "speechConfig": {"voiceConfig": {"prebuiltVoiceConfig": {"voiceName": voice}}}}}
+    for tentativa in range(4):
+        try:
+            req = urllib.request.Request(url, data=json.dumps(body).encode(), headers={"Content-Type": "application/json"})
+            with urllib.request.urlopen(req, timeout=180) as r:
+                data = json.loads(r.read())
+            pcm = base64.b64decode(data["candidates"][0]["content"]["parts"][0]["inlineData"]["data"])
+            return np.frombuffer(pcm, dtype=np.int16).astype(np.float32) / 32768.0
+        except urllib.error.HTTPError as e:
+            print(f"gemini: HTTP {e.code} {e.read().decode(errors='ignore')[:200]}", flush=True)
+            if e.code in (429, 500, 503) and tentativa < 3:
+                time.sleep(40)
+                continue
+            raise
+    raise RuntimeError("gemini: sem resposta")
+
+
+def _voz_gemini(cfg: dict, outdir: Path) -> tuple[Path, list, float]:
+    import asr
+    voice = VOICE.split("_", 1)[1].capitalize()  # gm_achird → Achird
+    falas = [say or cap for cap, say, _ in cfg["linhas"]]
+    texto = " ".join(falas)
+    melhor = None
+    for tentativa in range(3):
+        a = _trim(_gemini_pcm(texto, voice))
+        erro, heard = asr.hear_line(a, texto)
+        print(f"gemini {voice}: {len(a) / SR:.1f} s, erro da fala {erro:.3f}", flush=True)
+        if melhor is None or erro < melhor[0]:
+            melhor = (erro, a, heard)
+        if erro <= GEMINI_MAX_WER:
+            break
+    erro, a, heard = melhor
+    if erro > GEMINI_MAX_WER:
+        raise RuntimeError(f"a voz trocou ou engoliu palavras demais (erro {erro:.2f})")
+    full = np.concatenate([np.zeros(int(LEAD_IN * SR), np.float32), a, np.zeros(int(TAIL * SR), np.float32)])
+    duration = round(len(full) / SR, 2)
+    raw = outdir / "voz_bruta.wav"
+    sf.write(raw, full, SR)
+    # casa as palavras da legenda com o que foi ouvido (a fala diz "duzentos", a legenda mostra "200")
+    toks, dono = [], []
+    for i, (cap, say, _) in enumerate(cfg["linhas"]):
+        cw, sw = cap.split(), (say or cap).split()
+        assert len(cw) == len(sw), (cap, say)
+        toks += sw
+        dono += [(i, w) for w in cw]
+    tempos = asr.align(toks, heard, len(a) / SR)
+    lines = []
+    for i, (cap, _, _) in enumerate(cfg["linhas"]):
+        ws = [{"text": dono[k][1], "start": round(tempos[k]["start"] + LEAD_IN, 3), "end": round(tempos[k]["end"] + LEAD_IN, 3)}
+              for k in range(len(toks)) if dono[k][0] == i]
+        lines.append({"text": cap, "start": ws[0]["start"], "end": ws[-1]["end"], "words": ws})
+    (outdir / "fala_ouvida.json").write_text(json.dumps({"erro": erro, "ouvido": heard}, ensure_ascii=False, indent=1))
+    return raw, lines, duration
+
+
+def legenda_teste(props: dict, outdir: Path) -> Path:
+    """Vídeo simples (fundo escuro + legenda palavra a palavra) para conferir a sincronia antes do render 3D."""
+    def ts(t: float) -> str:
+        ms = int(round(t * 1000))
+        return f"{ms // 3600000:02d}:{ms // 60000 % 60:02d}:{ms // 1000 % 60:02d},{ms % 1000:03d}"
+    cues, n = [], 1
+    for ln in props["lines"]:
+        ws = ln["words"]
+        for k, w in enumerate(ws):
+            fim = ws[k + 1]["start"] if k + 1 < len(ws) else w["end"] + 0.25
+            txt = " ".join(x["text"].upper() if j == k else x["text"] for j, x in enumerate(ws))
+            cues.append(f"{n}\n{ts(w['start'])} --> {ts(fim)}\n{txt}\n")
+            n += 1
+    srt = outdir / "legenda.srt"
+    srt.write_text("\n".join(cues))
+    out = outdir / "sincronia-teste.mp4"
+    style = "FontName=DejaVu Sans,FontSize=13,PrimaryColour=&H00FFFFFF,Outline=1,Alignment=2,MarginV=60,MarginL=30,MarginR=30"
+    import subprocess
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", f"color=c=0x101418:s=720x1280:d={props['duration']}",
+                    "-i", props["audio_file"], "-vf", f"subtitles={srt}:force_style='{style}'", "-c:v", "libx264",
+                    "-preset", "veryfast", "-crf", "26", "-c:a", "aac", "-b:a", "160k", "-shortest", str(out)], check=True)
+    return out
+
+
 def _mix(raw: Path, duration: float, outdir: Path) -> Path:
     """Voz tratada + trilha baixa que abaixa mais quando o locutor fala; volume final em LUFS."""
     trilha = outdir / "trilha.wav"
@@ -164,7 +272,8 @@ def _mix(raw: Path, duration: float, outdir: Path) -> Path:
 def build(tema: str, outdir: Path) -> dict:
     cfg = TEMAS[tema]
     outdir.mkdir(parents=True, exist_ok=True)
-    raw, lines, duration = (_voz_chatterbox if VOICE.startswith("cb_") else _voz_kokoro)(cfg, outdir)
+    fn = _voz_gemini if VOICE.startswith("gm_") else _voz_chatterbox if VOICE.startswith("cb_") else _voz_kokoro
+    raw, lines, duration = fn(cfg, outdir)
     cues = {}
     for ln, (_, _, cue_words) in zip(lines, cfg["linhas"]):
         for w in ln["words"]:
@@ -185,4 +294,6 @@ def build(tema: str, outdir: Path) -> dict:
 
 if __name__ == "__main__":
     p = build(sys.argv[1] if len(sys.argv) > 1 else "airfryer", Path(sys.argv[2] if len(sys.argv) > 2 else "out/explica"))
+    if os.environ.get("LEGENDA_TESTE"):
+        legenda_teste(p, Path(p["audio_file"]).parent)
     print(json.dumps({"duration": p["duration"], "cues": p["cues"], "palavras": sum(len(l["words"]) for l in p["lines"])}, ensure_ascii=False))

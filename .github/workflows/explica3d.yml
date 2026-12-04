@@ -10,6 +10,8 @@ on:
       tema: { description: "Tema (airfryer ou coracao)", default: "airfryer" }
       partes: { description: "Em quantas máquinas dividir (4 a 8)", default: "6" }
       preparo_run: { description: "Reaproveitar a voz de outra rodada (nº da rodada; vazio = gerar de novo)", default: "" }
+      voz: { description: "Voz (gm_achird = Gemini Achird; cb_dora = Chatterbox)", default: "gm_achird" }
+      so_voz: { description: "Só a voz + vídeo simples de sincronia (sem render 3D)", type: boolean, default: false }
 permissions:
   contents: write
   actions: read
@@ -21,6 +23,8 @@ jobs:
       partes: ${{ steps.m.outputs.partes }}
     env:
       KOKORO_DIR: ${{ github.workspace }}/models
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -59,12 +63,18 @@ jobs:
           /opt/venv-main/bin/pip install -q -r render/requirements.txt
           python -m venv /opt/venv-kokoro
           /opt/venv-kokoro/bin/pip install -q kokoro-onnx==0.4.9 soundfile
-      - name: Voz da Dora, tempo de cada palavra e trilha
+      - name: Voz, tempo de cada palavra e trilha
         if: inputs.preparo_run == ''
         shell: bash
         run: |
           /opt/venv-main/bin/pip install -q scipy
-          EXPLICA_VOZ=cb_dora /opt/venv-main/bin/python render/explica_amostra.py "${{ inputs.tema }}" out
+          EXPLICA_VOZ="${{ inputs.voz }}" LEGENDA_TESTE=1 /opt/venv-main/bin/python render/explica_amostra.py "${{ inputs.tema }}" out
+      - name: Guardar o teste de voz como Release
+        if: inputs.so_voz && inputs.preparo_run == ''
+        run: |
+          ffmpeg -loglevel error -y -i out/voz.wav -b:a 192k "voz-${{ inputs.tema }}.mp3"
+          tag="voz-${{ inputs.tema }}-$(date +%Y%m%d-%H%M)"
+          gh release create "$tag" "voz-${{ inputs.tema }}.mp3" out/sincronia-teste.mp4 out/props.json --title "Teste de voz: ${{ inputs.tema }}" --notes "Voz ${{ inputs.voz }} + vídeo de sincronia (GUT #125)." --latest=false
       - id: m
         run: echo "partes=$(seq -s, 1 ${{ inputs.partes }} | sed 's/^/[/;s/$/]/')" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@v4
@@ -72,6 +82,7 @@ jobs:
 
   partes:
     needs: preparar
+    if: ${{ !inputs.so_voz }}
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     strategy:
