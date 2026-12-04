@@ -1,0 +1,33 @@
+# Teste da voz do Gemini-TTS (pt-BR) e dos clipes reais da Pixabay (GUT #121 e #122).
+# Só gera arquivos de teste e guarda como Release; não mexe no robô nem publica nada. Disparo manual.
+name: Teste Gemini e Pixabay
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  teste:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+      - run: sudo apt-get update -q && sudo apt-get install -y -q ffmpeg
+      - name: Conferir as chaves (sem mostrar)
+        run: |
+          test -n "$GEMINI_API_KEY" && echo "GEMINI_API_KEY ok" || echo "GEMINI_API_KEY FALTANDO"
+          test -n "$PIXABAY_API_KEY" && echo "PIXABAY_API_KEY ok" || echo "PIXABAY_API_KEY FALTANDO"
+      - run: pip install -q numpy soundfile scipy
+      - name: Gerar vozes e baixar clipes
+        run: python render/teste_gemini_pixabay.py out/teste
+      - name: Guardar como Release
+        run: |
+          cd out/teste
+          for f in *.wav; do [ -e "$f" ] && ffmpeg -loglevel error -y -i "$f" -af loudnorm=I=-16:TP=-1.5 -b:a 160k "${f%.wav}.mp3"; done
+          tag="teste-gemini-pixabay-$(date +%Y%m%d-%H%M)"
+          gh release create "$tag" *.mp3 clipe-*.mp4 --title "Teste: voz Gemini e clipes Pixabay" --notes "GUT #121 e #122." --latest=false
