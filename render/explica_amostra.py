@@ -37,7 +37,8 @@ SPEED = 1.06
 # cues: palavra da legenda (sem pontuação, minúscula) → nome do movimento que ela dispara.
 TEMAS = {
     "airfryer": {
-        "titulo": "Como funciona a air fryer",
+        "titulo": "Sua air fryer NÃO frita",
+        "gancho_pixabay": 72025,  # fritadeira com óleo (clipe real nos primeiros segundos, aprovado pelo PTK em 04/12)
         # roteiro v2 (aprovado pelo PTK em 04/12, GUT #125): gancho contrariando o senso comum, promessa de um erro,
         # explicação, revelação do erro, pergunta da parte 2 e pedido de tema nos comentários
         "linhas": [
@@ -261,6 +262,44 @@ def _forca(raw: Path, lines: list) -> None:
         w["forca"] = round(float(np.clip((d - lo) / max(hi - lo, 1e-3), 0, 1)), 2)
 
 
+def _gancho(cfg: dict, outdir: Path) -> str | None:
+    """Clipe real do gancho (Pixabay, uso comercial livre): baixa a maior versão e recorta em vertical 1080x1920, 4 s, sem som."""
+    vid = cfg.get("gancho_pixabay")
+    key = os.environ.get("PIXABAY_API_KEY", "").strip()
+    if not vid or not key:
+        return None
+    import subprocess
+    import urllib.request
+    ua = {"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) FactorOfertas/1.0"}
+    url = f"https://pixabay.com/api/videos/?key={key}&id={vid}"
+    with urllib.request.urlopen(urllib.request.Request(url, headers=ua), timeout=60) as r:
+        hit = json.loads(r.read())["hits"][0]
+    v = max((x for x in hit["videos"].values() if x.get("url")), key=lambda x: x.get("width", 0))
+    bruto = outdir / "gancho_bruto.mp4"
+    with urllib.request.urlopen(urllib.request.Request(v["url"], headers=ua), timeout=300) as r:
+        bruto.write_bytes(r.read())
+    out = outdir / "gancho.mp4"
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(bruto), "-t", "4", "-an",
+                    "-vf", "scale=-2:1920:flags=lanczos,crop=1080:1920,fps=30,eq=saturation=1.05",
+                    "-c:v", "libx264", "-preset", "slow", "-crf", "16", "-pix_fmt", "yuv420p", str(out)], check=True)
+    bruto.unlink()
+    print(f"gancho: pixabay {vid}, origem {v.get('width')}x{v.get('height')}", flush=True)
+    return out.name
+
+
+def complementar(tema: str, outdir: Path) -> dict:
+    """Reaproveita a voz já aprovada (props.json + voz_bruta.wav) e acrescenta o que veio depois: intensidade e gancho."""
+    cfg = TEMAS[tema]
+    props = json.loads((outdir / "props.json").read_text())
+    _forca(outdir / "voz_bruta.wav", props["lines"])
+    props["titulo"] = cfg["titulo"]
+    g = _gancho(cfg, outdir)
+    if g:
+        props["gancho_file"] = g
+    (outdir / "props.json").write_text(json.dumps(props, ensure_ascii=False, indent=1))
+    return props
+
+
 def _mix(raw: Path, duration: float, outdir: Path) -> Path:
     """Voz tratada + trilha baixa que abaixa mais quando o locutor fala; volume final em LUFS."""
     trilha = outdir / "trilha.wav"
@@ -304,11 +343,17 @@ def build(tema: str, outdir: Path) -> dict:
     final = _mix(raw, duration, outdir)
     props = {"tema": tema, "titulo": cfg["titulo"], "lines": lines, "cues": cues, "audio_file": str(final.resolve()),
              "audio": "", "duration": duration, "handle": "@factorofertas", "voz": VOICE}
+    g = _gancho(cfg, outdir)
+    if g:
+        props["gancho_file"] = g
     (outdir / "props.json").write_text(json.dumps(props, ensure_ascii=False, indent=1))
     return props
 
 
 if __name__ == "__main__":
+    if len(sys.argv) > 1 and sys.argv[1] == "--complementar":
+        complementar(sys.argv[2], Path(sys.argv[3]))
+        sys.exit(0)
     p = build(sys.argv[1] if len(sys.argv) > 1 else "airfryer", Path(sys.argv[2] if len(sys.argv) > 2 else "out/explica"))
     if os.environ.get("LEGENDA_TESTE"):
         legenda_teste(p, Path(p["audio_file"]).parent)

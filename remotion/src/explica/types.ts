@@ -11,4 +11,5 @@ export type ExplicaProps = {
   audio: string;
   duration: number;
   handle: string;
+  gancho?: string; // clipe real dos primeiros segundos (Pixabay), já vertical
 };

@@ -4,7 +4,7 @@
 import React from "react";
 import { loadFont } from "@remotion/fonts";
 import { ThreeCanvas } from "@remotion/three";
-import { AbsoluteFill, Audio, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
+import { AbsoluteFill, Audio, OffthreadVideo, Sequence, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
 import { FONT, SAFE, SAFE_W, loadBrandFonts } from "../theme";
 import type { Line, Word } from "../types";
 import { AirFryer3D, ramp } from "./AirFryer3D";
@@ -122,14 +122,14 @@ const LABELS: [string, string][] = [
   ["down", "Ar quente circulando"],
   ["holes", "Cesto furado"],
   ["brown", "Casca dourada"],
-  ["crowd", "Cesto lotado"],
+  ["crowd", "O erro: cesto lotado"],
 ];
 
 const Chip: React.FC<{ cues: Record<string, number> }> = ({ cues }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const t = frame / fps;
-  const active = [...LABELS].reverse().find(([k]) => t >= (cues[k] ?? 999) && t < (cues.end ?? 999));
+  const active = [...LABELS].reverse().find(([k]) => t >= (cues[k] ?? 999) && t < (cues.parte2 ?? cues.end ?? 999));
   if (!active) return null;
   const k = ramp(t, cues[active[0]], 0.35);
   return (
@@ -160,6 +160,48 @@ const Title: React.FC<{ titulo: string; cues: Record<string, number>; handle: st
   );
 };
 
+// Fim do vídeo: pergunta da parte 2 e pedido de tema (o que puxa comentário). Fica no alto, longe da legenda.
+const Fim: React.FC<{ cues: Record<string, number> }> = ({ cues }) => {
+  const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  const t = frame / fps;
+  const a = ramp(t, cues.parte2 ?? 999, 0.4);
+  const b = ramp(t, cues.end ?? 999, 0.4);
+  if (a <= 0) return null;
+  const card: React.CSSProperties = { position: "absolute", left: SAFE.left, width: SAFE_W, textAlign: "center", fontFamily: "Inter",
+    color: N.text, textShadow: "0 2px 18px rgba(0,0,0,.6)" };
+  return (
+    <>
+      <div style={{ ...card, top: 300, opacity: a * (1 - b), translate: `0 ${(1 - a) * 16}px` }}>
+        <div style={{ fontWeight: 500, fontSize: 34, letterSpacing: "0.12em", color: "#E6D2AC" }}>PARTE 2</div>
+        <div style={{ fontWeight: 600, fontSize: 74, lineHeight: 1.08, marginTop: 10 }}>
+          Air fryer <span style={{ fontFamily: "Instrument Serif", fontStyle: "italic", fontWeight: 400 }}>x</span> forno
+        </div>
+        <div style={{ fontWeight: 500, fontSize: 44, marginTop: 14, opacity: 0.9 }}>quem gasta menos luz?</div>
+      </div>
+      <div style={{ ...card, top: 380, opacity: b, translate: `0 ${(1 - b) * 16}px` }}>
+        <div style={{ fontWeight: 600, fontSize: 64, lineHeight: 1.12 }}>
+          Qual aparelho eu abro <span style={{ fontFamily: "Instrument Serif", fontStyle: "italic", fontWeight: 400, color: "#F1DDB4" }}>no próximo?</span>
+        </div>
+        <div style={{ fontWeight: 500, fontSize: 40, marginTop: 16, opacity: 0.85 }}>Comenta aqui embaixo</div>
+      </div>
+    </>
+  );
+};
+
+// Gancho real: clipe vertical nos primeiros segundos, corte seco para o 3D logo depois de "não frita".
+const Gancho: React.FC<{ src: string; ate: number }> = ({ src, ate }) => {
+  const { fps } = useVideoConfig();
+  return (
+    <Sequence durationInFrames={Math.max(1, Math.round(ate * fps))}>
+      <AbsoluteFill>
+        <OffthreadVideo src={staticFile(src)} muted style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+        <AbsoluteFill style={{ background: "linear-gradient(180deg, rgba(0,0,0,.45) 0%, rgba(0,0,0,0) 30%, rgba(0,0,0,0) 60%, rgba(0,0,0,.55) 78%)" }} />
+      </AbsoluteFill>
+    </Sequence>
+  );
+};
+
 export const Explica: React.FC<ExplicaProps> = (p) => {
   const { width, height } = useVideoConfig();
   return (
@@ -170,8 +212,10 @@ export const Explica: React.FC<ExplicaProps> = (p) => {
       </ThreeCanvas>
       {/* escurece de leve o pé da tela, para a legenda ler bem sobre qualquer fundo */}
       <AbsoluteFill style={{ background: "linear-gradient(180deg, rgba(0,0,0,0) 60%, rgba(0,0,0,.62) 74%, rgba(0,0,0,.62) 100%)" }} />
+      {p.gancho ? <Gancho src={p.gancho} ate={(p.cues.hook_air ?? 1.7) + 0.55} /> : null}
       <Title titulo={p.titulo} cues={p.cues} handle={p.handle} />
       <Chip cues={p.cues} />
+      <Fim cues={p.cues} />
       <Captions lines={p.lines} />
       {p.audio ? <Audio src={staticFile(p.audio)} /> : null}
     </AbsoluteFill>

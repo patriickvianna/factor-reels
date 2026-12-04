@@ -23,6 +23,15 @@ if (props.audio_file) {
   props.audio = rel;
   delete props.audio_file;
 }
+if (props.gancho_file) {
+  // caminho relativo ao props.json (vem junto no artefato "preparo")
+  const src = path.resolve(path.dirname(propsFile), props.gancho_file);
+  const rel = `jobs/${path.basename(src)}`;
+  fs.mkdirSync(path.join(serveUrl, "public", "jobs"), { recursive: true });
+  fs.copyFileSync(src, path.join(serveUrl, "public", rel));
+  props.gancho = rel;
+  delete props.gancho_file;
+}
 const chromiumOptions = { gl: process.env.REMOTION_GL || "angle" };
 const composition = await selectComposition({ serveUrl, id: process.env.REMOTION_COMP || "Explica3D", inputProps: props, browserExecutable, chromiumOptions });
 const common = { serveUrl, composition, inputProps: props, browserExecutable, chromiumOptions, licenseKey: "free-license" };
