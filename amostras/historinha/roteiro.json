@@ -1,12 +1,15 @@
 {
   "gut": 139,
-  "tentativa": 2,
+  "tentativa": 3,
   "modelo": "gemini-2.5-flash-preview-tts",
-  "estilo": "Leia em português do Brasil, com sotaque brasileiro neutro, tom de conversa de rede social, natural, sem gritar.",
+  "narrador": "Achird",
+  "lu": "Kore",
+  "estilo": "Leia em português do Brasil, com sotaque brasileiro neutro. Historinha curta de rede social: o Narrador fala como um criador de conteúdo contando para um amigo, ritmo ágil; a Lu é uma jovem animada, natural, sem gritar. Deixe uma pausa de quase um segundo entre uma fala e outra. Diálogo:",
   "falas": [
-    {"id": "f1", "quem": "Narrador", "voz": "Achird", "quadro": "1_aberto", "como": "narrador simpático contando uma história curta", "texto": "A Lu tava de olho naquela air fryer fazia uma semana, esperando o preço baixar."},
-    {"id": "f2", "quem": "Lu", "voz": "Kore", "quadro": "2_medio", "como": "jovem curiosa, falando baixinho consigo mesma, meio sorrindo", "texto": "Deixa eu dar só mais uma olhadinha no preço..."},
-    {"id": "f3", "quem": "Lu", "voz": "Kore", "quadro": "3_close", "como": "jovem surpresa e feliz, animada, sem gritar", "texto": "Quarenta por cento de desconto?! É hoje!"},
-    {"id": "f4", "quem": "Narrador", "voz": "Achird", "quadro": "cupom", "como": "narrador simpático fechando a história", "texto": "Oferta assim chega primeiro no nosso canal. O link tá na bio."}
+    {"id": "f1", "quem": "Lu", "quadro": "3_close", "texto": "Quarenta por cento de desconto?! Não acredito!"},
+    {"id": "f2", "quem": "Narrador", "quadro": "1_aberto", "texto": "Calma que eu te conto. Uma semana antes, a Lu quase pagou o preço cheio nessa air fryer."},
+    {"id": "f3", "quem": "Lu", "quadro": "2_medio", "texto": "Ainda bem que eu esperei. Deixa eu ver o preço de novo..."},
+    {"id": "f4", "quem": "Narrador", "quadro": "cupom", "texto": "O segredo? Ela segue a Factor Ofertas, que avisa quando o preço despenca."},
+    {"id": "f5", "quem": "Narrador", "quadro": "cta", "texto": "Comenta qual produto você quer ver na próxima história e segue a Factor pra não perder nenhuma!"}
   ]
 }
