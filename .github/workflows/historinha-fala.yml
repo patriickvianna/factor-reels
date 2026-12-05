@@ -1,0 +1,71 @@
+# Teste (GUT #139): Lu falando (SadTalker em CPU) a partir das imagens e de vozes já geradas.
+# Não usa nenhum segredo: baixa os .wav de uma Release pública e roda o código de terceiros isolado.
+# Dispara quando amostras/historinha/fala.json muda.
+name: Historinha - fala (teste)
+on:
+  push:
+    branches: [main]
+    paths: ["amostras/historinha/fala.json"]
+permissions:
+  contents: read
+jobs:
+  fala:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update -q && sudo apt-get install -y -q ffmpeg
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.8"
+      - name: Instalar SadTalker (CPU)
+        run: |
+          git clone --depth 1 https://github.com/OpenTalker/SadTalker.git /tmp/st
+          cd /tmp/st
+          python -m pip install -q --upgrade pip
+          python -m pip install -q torch==1.12.1+cpu torchvision==0.13.1+cpu torchaudio==0.12.1 --extra-index-url https://download.pytorch.org/whl/cpu
+          python -m pip install -q -r requirements.txt
+          bash scripts/download_models.sh
+      - name: Lu falando
+        run: |
+          S=$GITHUB_WORKSPACE/amostras/historinha
+          mkdir -p $S/fala_saida
+          python3 - <<'PY' > /tmp/pares.txt
+          import json
+          c = json.load(open("amostras/historinha/fala.json"))
+          for p in c["pares"]:
+              print(c["release"], p["quadro"], p["fala"], p.get("still", True))
+          PY
+          cd /tmp/st
+          while read rel quadro fala still; do
+            curl -sL -o /tmp/$fala.wav "https://github.com/$GITHUB_REPOSITORY/releases/download/$rel/$fala.wav"
+            extra=""; [ "$still" = "True" ] && extra="--still"
+            python inference.py --driven_audio /tmp/$fala.wav --source_image $S/$quadro.png \
+              --result_dir /tmp/res_$quadro --preprocess full $extra --cpu --size 256 2>&1 | tail -20 | tee -a $S/fala_saida/log.txt
+            f=$(find /tmp/res_$quadro -name "*.mp4" | head -1)
+            if [ -n "$f" ]; then cp "$f" $S/fala_saida/fala_$quadro.mp4; echo "ok $quadro" | tee -a $S/fala_saida/log.txt; else echo "sem video $quadro" | tee -a $S/fala_saida/log.txt; fi
+          done < /tmp/pares.txt
+          ls $S/fala_saida/*.mp4
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fala
+          path: amostras/historinha/fala_saida/
+
+  release:
+    needs: fala
+    if: always()
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: fala
+          path: saida
+      - name: Guardar como Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "historinha-fala-$(date +%Y%m%d-%H%M)" --repo "$GITHUB_REPOSITORY" saida/* \
+            --title "Historinha: Lu falando (teste GUT #139)" --notes "SadTalker CPU. Resultado: ${{ needs.fala.result }}." --latest=false
