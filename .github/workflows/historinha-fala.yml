@@ -42,7 +42,7 @@ jobs:
             else curl -sL -o /tmp/$fala.wav "https://github.com/$GITHUB_REPOSITORY/releases/download/$rel/$fala.wav"; fi
             extra=""; [ "$still" = "True" ] && extra="--still"
             python inference.py --driven_audio /tmp/$fala.wav --source_image $S/$quadro.png \
-              --result_dir /tmp/res_$quadro --preprocess full $extra --cpu --size $TAM 2>&1 | tail -20 | tee -a $S/fala_saida/log.txt
+              --result_dir /tmp/res_$quadro --preprocess full $extra --cpu --size $TAM < /dev/null 2>&1 | tail -20 | tee -a $S/fala_saida/log.txt
             f=$(find /tmp/res_$quadro -name "*.mp4" | head -1)
             if [ -n "$f" ]; then cp "$f" $S/fala_saida/fala_$quadro.mp4; echo "ok $quadro" | tee -a $S/fala_saida/log.txt; else echo "sem video $quadro" | tee -a $S/fala_saida/log.txt; fi
           done < /tmp/pares.txt

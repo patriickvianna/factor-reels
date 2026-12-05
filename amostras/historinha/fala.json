@@ -1,5 +1,5 @@
 {
   "release": "local",
   "tamanho": 512,
-  "pares": [{"quadro": "3_close", "fala": "f1", "still": true}, {"quadro": "2_medio", "fala": "f3", "still": true}]
+  "pares": [{"quadro": "2_medio", "fala": "f3", "still": true}]
 }
