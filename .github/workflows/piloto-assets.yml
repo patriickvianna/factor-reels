@@ -1,0 +1,24 @@
+# Piloto Blender (GUT #137, só teste): baixa recursos CC0 (MakeHuman + Poly Haven) e guarda numa Release de teste.
+# Dispara quando piloto/assets.json muda (ou à mão). Não mexe no robô de Reels.
+name: Piloto (recursos 3D)
+on:
+  push:
+    branches: [main]
+    paths: ["piloto/assets.json"]
+  workflow_dispatch: {}
+permissions:
+  contents: write
+jobs:
+  baixar:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 piloto/baixar_assets.py piloto/assets.json
+      - name: Guardar como Release de teste
+        run: |
+          tag="piloto-recursos-$(date +%Y%m%d-%H%M)"
+          ls -la piloto/saida
+          gh release create "$tag" piloto/saida/* --title "Piloto 3D: recursos CC0 (teste, GUT #137)" --notes "MakeHuman system assets (CC0) e Poly Haven (CC0). Só teste." --latest=false --prerelease
