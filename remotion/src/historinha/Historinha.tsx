@@ -111,6 +111,27 @@ const Cupom: React.FC<{ t: number }> = ({ t }) => {
   );
 };
 
+
+// fechamento: pede o comentário (com recompensa: escolher a próxima história) e o follow
+const Chamada: React.FC<{ t: number }> = ({ t }) => {
+  const { fps } = useVideoConfig();
+  const s = spring({ frame: Math.round(t * fps), fps, config: { damping: 12 } });
+  const s2 = spring({ frame: Math.round((t - 0.6) * fps), fps, config: { damping: 10 } });
+  const pulso = 1 + 0.05 * Math.sin(t * 7);
+  return (
+    <AbsoluteFill style={{ alignItems: "center" }}>
+      <Img src={staticFile("historinha/2_medio_fundo.jpg")} style={{ position: "absolute", width: W, height: H, objectFit: "cover", filter: "blur(20px) brightness(.5)" }} />
+      <Img src={staticFile("historinha/2_medio_lu.png")} style={{ position: "absolute", width: W, height: H, objectFit: "cover", transform: `translateY(${(1 - s) * 200 + 360}px) scale(1.0)`, opacity: 0.95 }} />
+      <div style={{ marginTop: H * 0.07, transform: `scale(${s})`, textAlign: "center" }}>
+        <div style={{ fontFamily: "Anton", fontSize: 190, lineHeight: 1, color: "#fff", WebkitTextStroke: "12px #000", paintOrder: "stroke fill" }}>COMENTA</div>
+        <div style={{ fontFamily: "InstrumentSerif", fontStyle: "italic", fontSize: 92, color: "#E9B949", WebkitTextStroke: "5px #000", paintOrder: "stroke fill", lineHeight: 1.05, marginTop: 6 }}>o produto da<br />próxima história</div>
+      </div>
+      <div style={{ marginTop: 40, transform: `scale(${Math.max(0, s2) * pulso})`, background: "#E9B949", borderRadius: 999, padding: "26px 70px",
+        fontFamily: "Inter", fontWeight: 900, fontSize: 70, color: "#111", boxShadow: "0 18px 50px rgba(0,0,0,.5)" }}>+ SEGUIR A FACTOR</div>
+    </AbsoluteFill>
+  );
+};
+
 export const Historinha: React.FC<HistorinhaProps> = ({ falas, respiro }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
@@ -126,10 +147,10 @@ export const Historinha: React.FC<HistorinhaProps> = ({ falas, respiro }) => {
         return (
           <Sequence key={f.id} from={de} durationInFrames={dur}>
             {f.planos.map((p, j) => (t >= p.de && t < (j === f.planos.length - 1 ? len : p.ate)) ?
-              (p.quadro === "cupom" ? <Cupom key={j} t={t - p.de} /> : <Camera key={j} p={p} t={t} />) : null)}
+              (p.quadro === "cupom" ? <Cupom key={j} t={t - p.de} /> : p.quadro === "cta" ? <Chamada key={j} t={t - p.de} /> : <Camera key={j} p={p} t={t} />) : null)}
             {f.planos.some((p) => p.soco && t - p.de < 0.12 && t >= p.de) ? <AbsoluteFill style={{ background: "#fff", opacity: 0.55 }} /> : null}
             {f.titulo && t > 0.35 ? <Titulo t={t - 0.35} a={f.titulo[0]} b={f.titulo[1]} /> : null}
-            {t < f.dur ? <Legenda texto={f.texto} dur={f.dur} t={t} topo={f.planos.some((p) => p.quadro === "cupom") ? 0.86 : 0.68} /> : null}
+            {t < f.dur ? <Legenda texto={f.texto} dur={f.dur} t={t} topo={f.planos.some((p) => p.quadro === "cupom" || p.quadro === "cta") ? 0.86 : 0.68} /> : null}
             {f.audio ? <Audio src={staticFile(f.audio)} /> : null}
           </Sequence>
         );

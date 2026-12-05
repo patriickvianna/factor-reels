@@ -1,74 +1,10 @@
 {
- "respiro": 0.25,
+ "respiro": 0.2,
  "falas": [
   {
    "id": "f1",
-   "audio": "historinha/f1.wav",
-   "dur": 5.77,
-   "texto": "A Lu tava de olho naquela air fryer fazia uma semana, esperando o preço baixar.",
-   "planos": [
-    {
-     "quadro": "1_aberto",
-     "de": 0,
-     "ate": 2.9,
-     "zoomDe": 1.0,
-     "zoomAte": 1.12,
-     "foco": [
-      0.45,
-      0.5
-     ],
-     "paralaxe": 40
-    },
-    {
-     "quadro": "1_aberto",
-     "de": 2.9,
-     "ate": 6.1,
-     "zoomDe": 1.75,
-     "zoomAte": 1.9,
-     "foco": [
-      0.44,
-      0.3
-     ],
-     "paralaxe": 30
-    }
-   ]
-  },
-  {
-   "id": "f2",
-   "audio": "historinha/f2.wav",
-   "dur": 2.81,
-   "texto": "Deixa eu dar só mais uma olhadinha no preço...",
-   "planos": [
-    {
-     "quadro": "2_medio",
-     "de": 0,
-     "ate": 2.78,
-     "zoomDe": 1.05,
-     "zoomAte": 1.2,
-     "foco": [
-      0.45,
-      0.3
-     ],
-     "video": "historinha/fala_2_medio.mp4"
-    },
-    {
-     "quadro": "2_medio",
-     "de": 2.78,
-     "ate": 3.1,
-     "zoomDe": 1.2,
-     "zoomAte": 1.21,
-     "foco": [
-      0.45,
-      0.3
-     ],
-     "paralaxe": 0
-    }
-   ]
-  },
-  {
-   "id": "f3",
-   "dur": 2.6,
-   "texto": "Quarenta por cento de desconto?! É hoje!",
+   "dur": 2.4,
+   "texto": "Quarenta por cento de desconto?! Não acredito!",
    "titulo": [
     "40%",
     "de desconto"
@@ -77,7 +13,7 @@
     {
      "quadro": "3_close",
      "de": 0,
-     "ate": 2.9,
+     "ate": 2.7,
      "zoomDe": 1.0,
      "zoomAte": 1.1,
      "foco": [
@@ -90,14 +26,82 @@
    ]
   },
   {
+   "id": "f2",
+   "dur": 5.0,
+   "texto": "Calma que eu te conto. Uma semana antes, a Lu quase pagou o preço cheio nessa air fryer.",
+   "planos": [
+    {
+     "quadro": "1_aberto",
+     "de": 0,
+     "ate": 2.6,
+     "zoomDe": 1.0,
+     "zoomAte": 1.12,
+     "foco": [
+      0.45,
+      0.5
+     ],
+     "paralaxe": 40
+    },
+    {
+     "quadro": "1_aberto",
+     "de": 2.6,
+     "ate": 5.3,
+     "zoomDe": 1.75,
+     "zoomAte": 1.9,
+     "foco": [
+      0.44,
+      0.3
+     ],
+     "paralaxe": 30
+    }
+   ]
+  },
+  {
+   "id": "f3",
+   "dur": 3.2,
+   "texto": "Ainda bem que eu esperei. Deixa eu ver o preço de novo...",
+   "planos": [
+    {
+     "quadro": "2_medio",
+     "de": 0,
+     "ate": 3.5,
+     "zoomDe": 1.05,
+     "zoomAte": 1.2,
+     "foco": [
+      0.45,
+      0.38
+     ],
+     "paralaxe": 30
+    }
+   ]
+  },
+  {
    "id": "f4",
-   "dur": 4.0,
-   "texto": "Oferta assim chega primeiro no nosso canal. O link tá na bio.",
+   "dur": 3.8,
+   "texto": "O segredo? Ela segue a Factor Ofertas, que avisa quando o preço despenca.",
    "planos": [
     {
      "quadro": "cupom",
      "de": 0,
-     "ate": 4.3,
+     "ate": 4.1,
+     "zoomDe": 1,
+     "zoomAte": 1,
+     "foco": [
+      0.5,
+      0.5
+     ]
+    }
+   ]
+  },
+  {
+   "id": "f5",
+   "dur": 4.4,
+   "texto": "Comenta qual produto você quer ver na próxima história e segue a Factor pra não perder nenhuma!",
+   "planos": [
+    {
+     "quadro": "cta",
+     "de": 0,
+     "ate": 4.7,
      "zoomDe": 1,
      "zoomAte": 1,
      "foco": [
