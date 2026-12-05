@@ -49,16 +49,26 @@ with wave.open(str(dlg), "wb") as w:
     w.writeframes(pcm)
 total = len(pcm) / 2 / SR
 
-# pausas do diálogo; os cortes vão no meio das (n-1) pausas mais longas
-det = subprocess.run(["ffmpeg", "-hide_banner", "-i", str(dlg), "-af", "silencedetect=noise=-38dB:d=0.25", "-f", "null", "-"],
+# pausas do diálogo (o Gemini deixa pausas curtas, ~0,2 s)
+det = subprocess.run(["ffmpeg", "-hide_banner", "-i", str(dlg), "-af", "silencedetect=noise=-38dB:d=0.15", "-f", "null", "-"],
                      capture_output=True, text=True).stderr
 ini = [float(x) for x in re.findall(r"silence_start: ([\d.]+)", det)]
 fim = [float(x) for x in re.findall(r"silence_end: ([\d.]+)", det)]
-pausas = [(b - a, a, b) for a, b in zip(ini, fim) if 0.3 < a and b < total - 0.3]
-cortes = sorted(sorted(pausas, reverse=True)[: len(falas) - 1], key=lambda p: p[1])
-if len(cortes) != len(falas) - 1:
-    sys.exit(f"achei {len(cortes)} pausas para {len(falas)} falas; confira dialogo.wav")
-limites = [0.0] + [(a + b) / 2 for _, a, b in cortes] + [total]
+pausas = [(a, b) for a, b in zip(ini, fim) if 0.3 < a and b < total - 0.3]
+
+# cada fronteira esperada (proporcional ao tamanho do texto) fica na pausa mais próxima, em ordem
+tam = [len(re.sub(r"[^\wÀ-ú]", "", f["texto"])) for f in falas]
+limites, usadas, acc = [0.0], set(), 0
+for t in tam[:-1]:
+    acc += t
+    esperado = total * acc / sum(tam)
+    livres = [p for p in pausas if p not in usadas and (p[0] + p[1]) / 2 > limites[-1] + 0.5]
+    if not livres:
+        sys.exit("não consegui separar todas as falas; confira dialogo.wav")
+    p = min(livres, key=lambda q: abs((q[0] + q[1]) / 2 - esperado))
+    usadas.add(p)
+    limites.append((p[0] + p[1]) / 2)
+limites.append(total)
 info = []
 for i, f in enumerate(falas):
     a, b = limites[i], limites[i + 1]
