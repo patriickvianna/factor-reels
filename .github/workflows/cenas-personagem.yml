@@ -1,0 +1,25 @@
+# Teste (GUT #138): cenas da Personagem 01 geradas no Gemini (chave gratuita) com a ficha como referência.
+# Dispara quando amostras/personagens/cenas.json muda (ou à mão).
+name: Cenas de personagem (teste)
+on:
+  push:
+    branches: [main]
+    paths: ["amostras/personagens/cenas.json"]
+  workflow_dispatch: {}
+permissions:
+  contents: write
+jobs:
+  cenas:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 amostras/personagens/cenas_personagem.py amostras/personagens/cenas.json
+      - name: Guardar como Release
+        if: always()
+        run: |
+          tag="cenas-personagem-$(date +%Y%m%d-%H%M)"
+          gh release create "$tag" amostras/personagens/saida/* --title "Cenas da Personagem 01 (teste GUT #138)" --notes "Teste com a ficha do PTK como referência." --latest=false

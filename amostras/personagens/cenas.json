@@ -1,0 +1,10 @@
+{
+  "ficha": "amostras/personagens/personagem_01_ficha.jpg",
+  "proporcao": "9:16",
+  "base": "Use the attached character sheet as the ONLY reference for the character: same face, same skin tone, same dark straight shoulder-length long bob hair, same brown eyes, same mustard open shirt with rolled white cuffs, white crop top, light ripped jeans, brown sandals, gold necklace. Keep the exact same stylized 3D animation look (Pixar / DreamWorks feature film quality, soft cinematic lighting, fine detail). Setting: a cozy, lived-in Brazilian home kitchen: painted teal cabinets with metal handles, white subway tiles, dark speckled granite counter, a window with warm morning sunlight, potted plants, a ceramic tea set, a wooden table with red apples and a white plastic chair. Vertical 9:16 frame. No text, no logos, no watermark, the phone screen shows only a soft glow without readable text.",
+  "cenas": [
+    {"nome": "1_aberto", "texto": "Wide establishing shot, full body: she stands in the middle of the kitchen holding her smartphone with one hand, looking down at it with mild curiosity. Camera at chest height, the whole kitchen visible around her."},
+    {"nome": "2_medio", "texto": "Medium shot from the waist up: she looks at the smartphone screen held at chest height, a curious half-smile starting, warm window light on her face, kitchen softly out of focus behind her."},
+    {"nome": "3_close", "texto": "Close-up of her face and the phone: delighted surprise, eyes wide open and sparkling, eyebrows raised, mouth open in a happy gasp, one hand near her cheek, the phone glowing near her face. Shallow depth of field, kitchen blurred behind."}
+  ]
+}
