@@ -50,7 +50,7 @@ with wave.open(str(dlg), "wb") as w:
 total = len(pcm) / 2 / SR
 
 # pausas do diálogo (o Gemini deixa pausas curtas, ~0,2 s)
-det = subprocess.run(["ffmpeg", "-hide_banner", "-i", str(dlg), "-af", "silencedetect=noise=-38dB:d=0.15", "-f", "null", "-"],
+det = subprocess.run(["ffmpeg", "-hide_banner", "-i", str(dlg), "-af", "silencedetect=noise=-38dB:d=0.2", "-f", "null", "-"],
                      capture_output=True, text=True).stderr
 ini = [float(x) for x in re.findall(r"silence_start: ([\d.]+)", det)]
 fim = [float(x) for x in re.findall(r"silence_end: ([\d.]+)", det)]
