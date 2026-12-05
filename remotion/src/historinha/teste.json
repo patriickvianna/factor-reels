@@ -3,7 +3,7 @@
  "falas": [
   {
    "id": "f1",
-   "dur": 2.4,
+   "dur": 3.48,
    "texto": "Quarenta por cento de desconto?! Não acredito!",
    "titulo": [
     "40%",
@@ -13,7 +13,7 @@
     {
      "quadro": "3_close",
      "de": 0,
-     "ate": 2.7,
+     "ate": 3.98,
      "zoomDe": 1.0,
      "zoomAte": 1.1,
      "foco": [
@@ -23,17 +23,18 @@
      "paralaxe": 25,
      "soco": true
     }
-   ]
+   ],
+   "audio": "historinha/f1.wav"
   },
   {
    "id": "f2",
-   "dur": 5.0,
+   "dur": 5.72,
    "texto": "Calma que eu te conto. Uma semana antes, a Lu quase pagou o preço cheio nessa air fryer.",
    "planos": [
     {
      "quadro": "1_aberto",
      "de": 0,
-     "ate": 2.6,
+     "ate": 2.9,
      "zoomDe": 1.0,
      "zoomAte": 1.12,
      "foco": [
@@ -44,8 +45,8 @@
     },
     {
      "quadro": "1_aberto",
-     "de": 2.6,
-     "ate": 5.3,
+     "de": 2.9,
+     "ate": 6.22,
      "zoomDe": 1.75,
      "zoomAte": 1.9,
      "foco": [
@@ -54,36 +55,50 @@
      ],
      "paralaxe": 30
     }
-   ]
+   ],
+   "audio": "historinha/f2.wav"
   },
   {
    "id": "f3",
-   "dur": 3.2,
+   "dur": 3.27,
    "texto": "Ainda bem que eu esperei. Deixa eu ver o preço de novo...",
    "planos": [
     {
      "quadro": "2_medio",
      "de": 0,
-     "ate": 3.5,
+     "ate": 3.22,
      "zoomDe": 1.05,
-     "zoomAte": 1.2,
+     "zoomAte": 1.18,
      "foco": [
       0.45,
-      0.38
+      0.3
      ],
-     "paralaxe": 30
+     "video": "historinha/fala_2_medio.mp4"
+    },
+    {
+     "quadro": "2_medio",
+     "de": 3.22,
+     "ate": 3.77,
+     "zoomDe": 1.18,
+     "zoomAte": 1.19,
+     "foco": [
+      0.45,
+      0.3
+     ],
+     "paralaxe": 0
     }
-   ]
+   ],
+   "audio": "historinha/f3.wav"
   },
   {
    "id": "f4",
-   "dur": 3.8,
+   "dur": 4.78,
    "texto": "O segredo? Ela segue a Factor Ofertas, que avisa quando o preço despenca.",
    "planos": [
     {
      "quadro": "cupom",
      "de": 0,
-     "ate": 4.1,
+     "ate": 5.28,
      "zoomDe": 1,
      "zoomAte": 1,
      "foco": [
@@ -91,17 +106,18 @@
       0.5
      ]
     }
-   ]
+   ],
+   "audio": "historinha/f4.wav"
   },
   {
    "id": "f5",
-   "dur": 4.4,
+   "dur": 4.74,
    "texto": "Comenta qual produto você quer ver na próxima história e segue a Factor pra não perder nenhuma!",
    "planos": [
     {
      "quadro": "cta",
      "de": 0,
-     "ate": 4.7,
+     "ate": 5.24,
      "zoomDe": 1,
      "zoomAte": 1,
      "foco": [
@@ -109,7 +125,8 @@
       0.5
      ]
     }
-   ]
+   ],
+   "audio": "historinha/f5.wav"
   }
  ]
 }
