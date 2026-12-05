@@ -1,5 +1,6 @@
 {
   "gut": 139,
+  "tentativa": 2,
   "modelo": "gemini-2.5-flash-preview-tts",
   "estilo": "Leia em português do Brasil, com sotaque brasileiro neutro, tom de conversa de rede social, natural, sem gritar.",
   "falas": [

@@ -32,7 +32,10 @@ for f in cfg["falas"]:
                 pcm = base64.b64decode(json.loads(r.read())["candidates"][0]["content"]["parts"][0]["inlineData"]["data"])
             break
         except urllib.error.HTTPError as e:
-            print(f"{f['id']}: HTTP {e.code} {e.read().decode(errors='ignore')[:300]}", flush=True)
+            msg = f"{f['id']}: HTTP {e.code} {e.read().decode(errors='ignore')[:600]}"
+            print(msg, flush=True)
+            with open(out / "erros.txt", "a") as fe:
+                fe.write(msg + "\n")
             if e.code in (500, 503) and t < 2:
                 time.sleep(20)
                 continue
