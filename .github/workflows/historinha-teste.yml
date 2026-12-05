@@ -1,0 +1,82 @@
+# Teste (GUT #139): vozes da historinha + Lu falando (SadTalker em CPU) a partir das imagens do Canva.
+# Segurança: a chave do Gemini só existe no job "vozes". O SadTalker (código de terceiros) roda num job
+# separado, sem nenhum segredo e com permissão só de leitura. A Release é criada num job à parte.
+name: Historinha (teste)
+on:
+  push:
+    branches: [main]
+    paths: ["amostras/historinha/roteiro.json"]
+  workflow_dispatch: {}
+permissions:
+  contents: read
+jobs:
+  vozes:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Vozes (4 pedidos ao Gemini)
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: python3 amostras/historinha/vozes.py amostras/historinha/roteiro.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: vozes
+          path: amostras/historinha/saida/
+
+  fala:
+    needs: vozes
+    runs-on: ubuntu-22.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: vozes
+          path: amostras/historinha/saida/
+      - run: sudo apt-get update -q && sudo apt-get install -y -q ffmpeg
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.8"
+      - name: Instalar SadTalker (CPU)
+        run: |
+          git clone --depth 1 https://github.com/OpenTalker/SadTalker.git /tmp/st
+          cd /tmp/st
+          python -m pip install -q --upgrade pip
+          python -m pip install -q torch==1.12.1+cpu torchvision==0.13.1+cpu torchaudio==0.12.1 --extra-index-url https://download.pytorch.org/whl/cpu
+          python -m pip install -q -r requirements.txt
+          bash scripts/download_models.sh
+      - name: Lu falando (médio e close)
+        run: |
+          S=$GITHUB_WORKSPACE/amostras/historinha
+          cd /tmp/st
+          for par in "2_medio f2" "3_close f3"; do
+            set -- $par
+            python inference.py --driven_audio $S/saida/$2.wav --source_image $S/$1.png \
+              --result_dir /tmp/res_$1 --preprocess full --still --cpu --size 256
+            f=$(find /tmp/res_$1 -name "*.mp4" | head -1)
+            cp "$f" $S/saida/fala_$1.mp4
+            echo "ok $1"
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fala
+          path: amostras/historinha/saida/
+
+  release:
+    needs: [vozes, fala]
+    if: always() && needs.vozes.result == 'success'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: saida
+      - name: Guardar como Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "historinha-$(date +%Y%m%d-%H%M)" --repo "$GITHUB_REPOSITORY" $(find saida -type f | sort -u) \
+            --title "Historinha teste (GUT #139)" --notes "Vozes + Lu falando (SadTalker CPU). fala: ${{ needs.fala.result }}" --latest=false

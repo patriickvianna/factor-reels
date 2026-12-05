@@ -1,0 +1,11 @@
+{
+  "gut": 139,
+  "modelo": "gemini-2.5-flash-preview-tts",
+  "estilo": "Leia em português do Brasil, com sotaque brasileiro neutro, tom de conversa de rede social, natural, sem gritar.",
+  "falas": [
+    {"id": "f1", "quem": "Narrador", "voz": "Achird", "quadro": "1_aberto", "como": "narrador simpático contando uma história curta", "texto": "A Lu tava de olho naquela air fryer fazia uma semana, esperando o preço baixar."},
+    {"id": "f2", "quem": "Lu", "voz": "Kore", "quadro": "2_medio", "como": "jovem curiosa, falando baixinho consigo mesma, meio sorrindo", "texto": "Deixa eu dar só mais uma olhadinha no preço..."},
+    {"id": "f3", "quem": "Lu", "voz": "Kore", "quadro": "3_close", "como": "jovem surpresa e feliz, animada, sem gritar", "texto": "Quarenta por cento de desconto?! É hoje!"},
+    {"id": "f4", "quem": "Narrador", "voz": "Achird", "quadro": "cupom", "como": "narrador simpático fechando a história", "texto": "Oferta assim chega primeiro no nosso canal. O link tá na bio."}
+  ]
+}
