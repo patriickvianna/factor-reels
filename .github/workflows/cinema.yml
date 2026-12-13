@@ -1,0 +1,158 @@
+# Robô do modelo "cinema" (GUT #233, aprovado pelo PTK em 13/12): Reels explicativo 100% 3D, voz do Gemini.
+# Cada modelo de vídeo aprovado tem o seu robô; o porteiro (reels-runner) acorda este quando há Reels "cinema" na fila.
+# 1) pegar: tira 1 Reels cinema da fila (só os que têm cena 3D pronta);
+# 2) preparar: voz, instante de cada palavra, cues e mixagem;
+# 3) partes: 6 máquinas renderizam um pedaço cada (a cena 3D é pesada);
+# 4) juntar: cola os pedaços, põe o som, guarda como Release e avisa o Supabase.
+name: Reels cinema
+on:
+  workflow_dispatch: {}
+permissions:
+  contents: write
+  id-token: write
+  actions: read
+concurrency:
+  group: reels-cinema
+  cancel-in-progress: false
+env:
+  FN_URL: https://fojvvrtctfowdhdgmske.supabase.co/functions/v1/reels-runner
+  PARTES: "6"
+jobs:
+  pegar:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      tem: ${{ steps.c.outputs.tem }}
+      id: ${{ steps.c.outputs.id }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: .github/scripts }
+      - name: Pegar 1 Reels cinema da fila
+        id: c
+        run: |
+          R=$(.github/scripts/api.sh '{"action":"claim","limit":1,"robo":"cinema.yml"}')
+          echo "$R" | jq -c '{ok, n: (.jobs|length), ids: [.jobs[]?.id]}'
+          mkdir -p job
+          echo "$R" | jq --arg t "$(date -u +%FT%TZ)" '.jobs[0] // empty | . + {started_at: $t}' > job/job.json
+          if [ -s job/job.json ]; then echo "tem=1" >> "$GITHUB_OUTPUT"; echo "id=$(jq -r .id job/job.json)" >> "$GITHUB_OUTPUT"; else echo "tem=0" >> "$GITHUB_OUTPUT"; fi
+      - if: steps.c.outputs.tem == '1'
+        uses: actions/upload-artifact@v4
+        with: { name: job, path: job/ }
+
+  preparar:
+    needs: pegar
+    if: needs.pegar.outputs.tem == '1'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    outputs:
+      partes: ${{ steps.m.outputs.partes }}
+    env:
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        id: py
+        with: { python-version: "3.11" }
+      - run: sudo apt-get update -q && sudo apt-get install -y -q ffmpeg espeak-ng
+      - uses: actions/download-artifact@v4
+        with: { name: job, path: job }
+      - name: Modelos em cache (conferência da fala)
+        uses: actions/cache@v4
+        with:
+          path: |
+            models
+            ~/.cache/huggingface
+          key: modelos-v2-chatterbox-kokoro-whisper
+      - name: Ambientes Python em cache
+        id: venvs
+        uses: actions/cache@v4
+        with:
+          path: |
+            /opt/venv-main
+            /opt/venv-kokoro
+          key: venvs-v2-${{ steps.py.outputs.python-version }}-${{ hashFiles('render/requirements.txt') }}
+      - name: Instalar (só na primeira vez)
+        if: steps.venvs.outputs.cache-hit != 'true'
+        shell: bash
+        run: |
+          sudo mkdir -p /opt/venv-main /opt/venv-kokoro && sudo chown -R "$USER" /opt/venv-main /opt/venv-kokoro
+          python -m venv /opt/venv-main
+          /opt/venv-main/bin/pip install -q torch==2.6.0 torchaudio==2.6.0 --index-url https://download.pytorch.org/whl/cpu
+          /opt/venv-main/bin/pip install -q -r render/requirements.txt
+          python -m venv /opt/venv-kokoro
+          /opt/venv-kokoro/bin/pip install -q kokoro-onnx==0.4.9 soundfile
+      - name: Voz, instante de cada palavra, cues e mixagem
+        run: |
+          /opt/venv-main/bin/pip install -q scipy
+          /opt/venv-main/bin/python render/cinema.py preparar job/job.json out
+      - id: m
+        run: echo "partes=$(seq -s, 1 $PARTES | sed 's/^/[/;s/$/]/')" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        with: { name: preparo, path: out/ }
+
+  partes:
+    needs: preparar
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: true
+      matrix:
+        parte: ${{ fromJSON(needs.preparar.outputs.partes) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: "22", cache: npm, cache-dependency-path: remotion/package-lock.json }
+      - uses: actions/download-artifact@v4
+        with: { name: preparo, path: out }
+      - name: Renderizar a parte ${{ matrix.parte }}
+        working-directory: remotion
+        run: |
+          npm ci --no-audit --no-fund && npx remotion browser ensure
+          sed -i "s|\"audio_file\": \"[^\"]*\"|\"audio_file\": \"$GITHUB_WORKSPACE/out/voz.wav\"|" ../out/props.json
+          ESTILO=cinema REMOTION_GL=swangle REMOTION_CONCURRENCY=3 node render-explica.mjs ../out/props.json ../p${{ matrix.parte }}.mp4 --part=${{ matrix.parte }}/$PARTES
+      - uses: actions/upload-artifact@v4
+        with: { name: "parte-${{ matrix.parte }}", path: "p${{ matrix.parte }}.mp4" }
+
+  juntar:
+    needs: partes
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        id: py
+        with: { python-version: "3.11" }
+      - run: sudo apt-get update -q && sudo apt-get install -y -q ffmpeg
+      - name: Ambientes Python em cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            /opt/venv-main
+            /opt/venv-kokoro
+          key: venvs-v2-${{ steps.py.outputs.python-version }}-${{ hashFiles('render/requirements.txt') }}
+      - uses: actions/download-artifact@v4
+        with: { pattern: "parte-*", path: partes, merge-multiple: true }
+      - uses: actions/download-artifact@v4
+        with: { name: preparo, path: out }
+      - uses: actions/download-artifact@v4
+        with: { name: job, path: job }
+      - name: Juntar e pôr o som
+        run: bash remotion/join-explica.sh partes out/voz.wav out/final.mp4
+      - name: Conferir, guardar como Release e avisar o Supabase
+        run: /opt/venv-main/bin/python render/cinema.py entregar job/job.json out out/final.mp4
+
+  avisar-falha:
+    needs: [pegar, preparar, partes, juntar]
+    if: failure() && needs.pegar.outputs.tem == '1'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: .github/scripts }
+      - name: Devolver o Reels para a fila (até 3 tentativas)
+        run: |
+          run_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          body=$(jq -n --argjson id "${{ needs.pegar.outputs.id }}" --arg e "[erro] robô cinema falhou (preparar ${{ needs.preparar.result }}, partes ${{ needs.partes.result }}, juntar ${{ needs.juntar.result }}): $run_url" '{action:"done", id:$id, result:{ok:false, error:$e}}')
+          .github/scripts/api.sh "$body"

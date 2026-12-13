@@ -118,7 +118,7 @@ def produce(job: dict, work: Path) -> dict:
     sh("ffmpeg", "-v", "error", "-y", "-i", str(m["final"]), "-ar", "48000", "-ac", "2", str(final48))
     props = roteiro.props(plan, tl, "")
     props["audio_file"] = str(final48)
-    props["modelo"] = job.get("modelo") or "v1"  # v2 = modelo novo (GUT #96), escolhido no painel
+    props["modelo"] = job.get("modelo") or "v2"  # v1/v2 = modelos deste robô; o cinema tem robô próprio (cinema.yml, GUT #233)
     render_remotion(props, mp4, cover)
     info = video.probe(mp4)
     video.check(info, dur)
@@ -168,7 +168,7 @@ def cleanup() -> None:
 
 def run_queue() -> int:
     cleanup()
-    jobs = api("claim", limit=int(os.environ.get("REELS_LIMIT", "3"))).get("jobs") or []
+    jobs = api("claim", limit=int(os.environ.get("REELS_LIMIT", "3")), robo="render.yml").get("jobs") or []
     print(f"{len(jobs)} Reels na vez")
     failures = 0
     for job in jobs:

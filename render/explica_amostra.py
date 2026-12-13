@@ -324,7 +324,12 @@ def _mix(raw: Path, duration: float, outdir: Path) -> Path:
 
 
 def build(tema: str, outdir: Path) -> dict:
-    cfg = TEMAS[tema]
+    return build_cfg(TEMAS[tema], tema, outdir)
+
+
+def build_cfg(cfg: dict, tema: str, outdir: Path) -> dict:
+    """Monta voz, legenda, cues e mixagem a partir de um roteiro (cfg: titulo, linhas [(legenda, fala, cues)]).
+    tema = a cena 3D pronta que vai por trás (ex.: "airfryer"). Usado pela amostra e pelo robô de cinema."""
     outdir.mkdir(parents=True, exist_ok=True)
     fn = _voz_gemini if VOICE.startswith("gm_") else _voz_chatterbox if VOICE.startswith("cb_") else _voz_kokoro
     raw, lines, duration = fn(cfg, outdir)

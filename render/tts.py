@@ -6,6 +6,9 @@ Duas ferramentas gratuitas:
       cb_dora   -> timbre da Dora (voz/ref-dora.wav)
       cb_padrao -> voz que vem com o modelo
   - Kokoro-82M (Apache 2.0): mais rápida e mais robótica. pf_dora, pm_alex, pm_santa.
+  - Gemini-TTS (cota grátis do AI Studio): gm_achird (narrador, padrão aprovado), gm_kore (Lu) e qualquer
+      outra voz do Gemini como gm_<nome>. O roteiro inteiro vai numa chamada só (1 pedido da cota por Reels)
+      e o Whisper dá o instante de cada palavra. Disponível em todos os modelos de Reels (GUT #233).
 
 Cada fala é gerada separadamente; assim sabemos o início e o fim exatos de cada uma.
 Se o Chatterbox cortar uma fala (acontece às vezes), ela é gerada de novo.
@@ -164,6 +167,8 @@ def narrate(script: dict, voice: str, out_wav: Path, lead_in: float = 0.25, tail
 
     Numa história, a fala pode trazer "voz": "outra" para o segundo personagem falar com a outra voz."""
     import asr
+    if voice.startswith("gm_"):
+        return _narrate_gemini(script, voice, out_wav, lead_in, tail)
     other = {"cb_dora": "cb_padrao", "cb_padrao": "cb_dora", "pf_dora": "pm_alex", "pm_alex": "pf_dora"}.get(voice, voice)
     flat = [ln for sc in script["scenes"] for ln in sc["lines"]]
     voices = [other if ln.get("voz") == "outra" else voice for ln in flat]
@@ -201,6 +206,33 @@ def narrate(script: dict, voice: str, out_wav: Path, lead_in: float = 0.25, tail
     audio = np.concatenate(chunks)
     sf.write(out_wav, audio, SR, subtype="PCM_16")
     return {"scenes": timeline, "duration": round(audio.size / SR, 3)}
+
+
+def _narrate_gemini(script: dict, voice: str, out_wav: Path, lead_in: float, tail: float) -> dict:
+    """Vozes do Gemini: o roteiro inteiro numa chamada só; devolve a mesma linha do tempo das outras vozes."""
+    import explica_amostra as ea
+    ea.VOICE = voice
+    ea.LEAD_IN, ea.TAIL = lead_in, tail
+    flat = [(si, ln) for si, sc in enumerate(script["scenes"]) for ln in sc["lines"]]
+    cfg = {"linhas": [(" ".join(caption_tokens(ln["text"])).replace("R$ ", "R$\u00a0"), ln.get("say") or ln["text"], {}) for _, ln in flat]}
+    # legenda e fala precisam do mesmo nº de palavras; se não baterem, a legenda segue a fala
+    cfg["linhas"] = [(c if len(c.split()) == len(f.split()) else f, f, {}) for c, f, _ in cfg["linhas"]]
+    with tempfile.TemporaryDirectory() as d:
+        raw, lines, duration = ea._voz_gemini(cfg, Path(d))
+        audio, sr = sf.read(raw, dtype="float32")
+    if sr != SR:
+        raise RuntimeError(f"voz do Gemini veio em {sr} Hz")
+    sf.write(out_wav, audio, SR, subtype="PCM_16")
+    timeline: list[dict] = []
+    for (si, ln), got in zip(flat, lines):
+        while len(timeline) <= si:
+            timeline.append({"start": None, "end": None, "lines": []})
+        words = [{**w, "text": w["text"].replace("\u00a0", " ")} for w in got["words"]]
+        timeline[si]["lines"].append({"text": ln["text"], "start": got["start"], "end": got["end"], "words": words, **({"voz": ln["voz"]} if ln.get("voz") else {})})
+    for si, sc in enumerate(timeline):
+        sc["start"] = 0.0 if si == 0 else timeline[si - 1]["end"]
+        sc["end"] = round(sc["lines"][-1]["end"] + 0.2, 3) if si < len(timeline) - 1 else round(duration, 3)
+    return {"scenes": timeline, "duration": round(duration, 3)}
 
 
 def caption_tokens(text: str) -> list[str]:
