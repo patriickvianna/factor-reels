@@ -48,7 +48,7 @@ travessão, sem "descubra", "confira", "incrível", "imperdível", "nesse vídeo
    - Fórmula do gancho diferente das de k.ultimas_formulas.
    Legenda do post até 600 caracteres: promessa na 1ª linha, pedido de comentário repetido no fim, 3 a 5 hashtags. Grave:
    select public.reel_add_script('<AAAA-MM-DD>'::date, 'noite', '{"titulo":"<EXP:|CUR: ...>","formato":"cinema","formula":"...","tema3d":"...","segredo":"...","titulos":["..."],"linhas":[{"legenda":"...","fala":"(opcional)","cues":{"palavra":"movimento"}}],"cta":"...","legenda":"...","hashtags":"..."}'::jsonb, '<fontes json>'::jsonb);
-   se o banco recusar, leia o erro, corrija e grave de novo.
+   se o banco recusar, leia o erro, corrija e grave de novo (até 5 vezes; depois disso, siga a regra de autocorreção do estudio/LEIA.md).
 6. insert into agent_runs (agent, finished_at, ok, summary) values ('roteirista', now(), true, '{"corrigidos":N,"feed_novos":N,"reels_novos":N,"pauta_usada":"<assunto|null>","padrao_versao":N}'::jsonb);
 
 Regras: nunca publique, agende ou aprove; nunca oferta no feed; não mande mensagens (só o recado do quadro); não mude configurações

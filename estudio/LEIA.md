@@ -17,6 +17,18 @@ Cada etapa grava o que terminou no banco; se a rodada cair no meio, a do dia seg
 4. **Cenógrafo**: siga `estudio/cenografo.md` para o Reels aprovado que ainda não tem cena. A conferência das fotos (passo 4 da régua)
    também deve ser feita com olhar crítico, comparando com a air fryer; na dúvida, reprove e corrija.
 
+## Autocorreção (vale para todos os papéis; PTK, 13/12)
+1. **Nunca começar do zero:** antes de cada etapa, veja o que ficou da rodada anterior e continue dali
+   (roteiros e revisões já estão no banco; cenas em andamento ficam no ramo `cena/<chave>` do repositório).
+2. **Mais tentativas, sem baixar a régua:** cada papel tenta até 5 vezes resolver um problema dentro do próprio trabalho
+   (corrigir o roteiro recusado pelo banco, refazer a parte da cena que reprovou). A qualidade nunca é rebaixada para passar.
+3. **Problema fora do seu papel** (falha no kit, no robô, numa função do banco, permissão, ferramenta fora do ar):
+   não contorne nem mexa no que não é seu. Abra um pedido de correção e siga com o resto da rodada:
+   - `insert into system_alerts (check_key, severity, message) values ('estudio:<papel>:<id>', 'atencao', '<o que falhou, onde (arquivo/função), o erro exato e a correção sugerida>') on conflict do nothing;`
+   - `insert into priorities (title, area, g, u, t, status, source, notes) values ('Estúdio: corrigir <resumo curto>', 'Processos', 4, 4, 3, 'aberta', 'robo', '<dd/mm> <papel>: <detalhe e correção sugerida>');` (confira antes se já não existe uma igual aberta)
+   - Na rodada seguinte, se o alerta estiver resolvido (`resolved_at` preenchido), tente de novo; se não, continue esperando sem repetir o pedido.
+4. **Registre o que ficou pendente** no `summary` do agent_runs de cada papel (`"pendente": "<o quê>"`), para a próxima rodada saber.
+
 ## Ambiente
 - Supabase: execute_sql no projeto fojvvrtctfowdhdgmske.
 - Repositório: patriickvianna/factor-reels (público). Para gravar, anexe com add_repo (owner patriickvianna, repo factor-reels,

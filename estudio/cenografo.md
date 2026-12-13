@@ -4,7 +4,10 @@ Você escreve, em código, a cena 3D de um Reels "cinema" a partir do roteiro ap
 ou melhor (aprovada pelo PTK em 04/12; referência em `estudio/referencia/`). Nada genérico: cada tema tem a sua cena
 sob medida, com os movimentos disparados pelas palavras da fala. Você mesmo aprova a cena pela régua abaixo.
 
-## Entrada
+## Entrada (retomar antes de criar)
+- Cena em andamento de uma rodada anterior: `git ls-remote --heads origin 'cena/*'`. Se existir `cena/<chave>` do Reels da vez,
+  traga o ramo (`git fetch --depth 20 origin cena/<chave> && git checkout -B cena/<chave> FETCH_HEAD`) e continue daquele código,
+  lendo o último motivo de reprovação em `select summary from agent_runs where agent='cenografo' and summary->>'reel'='<id>' order by started_at desc limit 1;`.
 - Reels a cenografar (já aprovado pelo Revisor): `select id, title, roteiro from reels where modelo='cinema' and status='fila' and kind='conteudo' and reel_cena(roteiro, title) is null order by plan_at nulls last limit 1;`
 - Cenas que já existem: `select cena, nome, palavras, movimentos from reel_cenas where pronta;` Se o tema do roteiro já tem cena,
   use a mesma (`update reels set roteiro = roteiro || '{"cena":"<chave>"}'::jsonb where id = <id>;`) e termine.
@@ -40,13 +43,19 @@ sob medida, com os movimentos disparados pelas palavras da fala. Você mesmo apr
    - títulos: 6 a 10, sem quebrar linha, sem cortar nas bordas, no terço de cima; alfinete do segredo visível até a revelação;
    - câmera nunca atravessa peça; cartelas legíveis; a legenda embaixo continua legível.
    Se precisar ver de perto, abra os quadros um a um.
-5. Reprovou? Corrija e confira de novo (até 3 rodadas). Na 3ª reprovação NÃO publique a cena:
-   `insert into system_alerts (check_key, severity, message) values ('cena:<id>', 'warn', 'Cenógrafo: a cena de "<título>" (Reels #<id>) não chegou no padrão da air fryer em 3 tentativas: <motivo>');`
-   e siga para o fim.
+5. Reprovou? Corrija só o que reprovou e confira de novo, até 5 rodadas nesta execução. Depois de CADA rodada reprovada,
+   guarde o código num ramo separado (nunca no main): `git checkout -B cena/<chave> && git add <seus arquivos> && git commit -m "Cena <chave> em andamento (rodada N): <motivo>" && git -c push.negotiate=true push -f origin cena/<chave>`.
+   Se a falha for do kit, do robô ou de outra coisa fora dos seus arquivos, siga a regra de autocorreção do `estudio/LEIA.md`
+   (pedido de correção), em vez de contornar.
+   Na 5ª reprovação NÃO publique a cena:
+   `insert into system_alerts (check_key, severity, message) values ('cena:<id>', 'atencao', 'Cenógrafo: a cena de "<título>" (Reels #<id>) ainda não chegou no padrão da air fryer depois de 5 rodadas; continua amanhã do ramo cena/<chave>: <motivo>') on conflict do nothing;`
+   e registre no agent_runs `{"reel":<id>,"cena":"<chave>","rodadas":5,"publicada":false,"pendente":"<motivo>"}`. A próxima rodada continua do ramo.
 
 ## Aprovado: publicar
-1. `git add` só dos arquivos acima; commit "Cena <chave> (Reels #<id>, GUT #234)" com `-c user.name="Claude" -c user.email="noreply@anthropic.com"`;
-   push: `git -c push.negotiate=true push origin HEAD:main`.
+1. A partir do main atualizado (`git fetch --depth 20 origin main && git checkout -B publicar FETCH_HEAD`), traga só os seus arquivos
+   da cena (`git checkout cena/<chave> -- <arquivos>` se veio de um ramo), commit "Cena <chave> (Reels #<id>, GUT #234)" com
+   `-c user.name="Claude" -c user.email="noreply@anthropic.com"`; push: `git -c push.negotiate=true push origin HEAD:main`.
+   Depois apague o ramo de andamento: `git push origin --delete cena/<chave>` (se existir).
 2. Banco: `insert into reel_cenas (cena, nome, palavras, movimentos) values ('<chave>', '<nome>', array['<termos do tema>'], '<{"movimento": "o que mostra"}>'::jsonb) on conflict (cena) do update set nome=excluded.nome, palavras=excluded.palavras, movimentos=excluded.movimentos, pronta=true;`
    e `update reels set roteiro = roteiro || '{"cena":"<chave>"}'::jsonb where id = <id>;`
 3. O robô do cinema (cinema.yml) monta o vídeo sozinho (o porteiro acorda a cada 10 min).
