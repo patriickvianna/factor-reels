@@ -325,6 +325,9 @@ const FimJogo: React.FC<{ cues: Record<string, number> }> = ({ cues }) => {
 export const Explica: React.FC<ExplicaProps> = (p) => {
   const { width, height } = useVideoConfig();
   const tema = TEMAS[p.tema];
+  // cartelas do fim: usam os cues "parte2" e "end" do roteiro; sem eles, entram no começo da penúltima e da última linha
+  const L = p.lines;
+  const fimCues = { ...p.cues, parte2: p.cues.parte2 ?? L[L.length - 2]?.start ?? 999, end: p.cues.end ?? L[L.length - 1]?.start ?? 999 };
   return (
     <AbsoluteFill style={{ background: "#1d1b18" }}>
       <ThreeCanvas width={width} height={height} camera={{ fov: 34, near: 0.1, far: 60 }}
@@ -340,13 +343,13 @@ export const Explica: React.FC<ExplicaProps> = (p) => {
           <FlashCorte momentos={tema ? tema.cortes(p.cues) : []} />
           <Blocos blocos={p.estilo === "jogo" ? titulosJogo(p) : tema ? tema.titulos(p) : []} />
           {p.estilo === "jogo" ? <HudJogo p={p} /> : tema ? <Alfinete {...tema.alfinete(p.cues)} /> : null}
-          {p.estilo === "jogo" ? <FimJogo cues={p.cues} /> : tema ? <CartelaFim cues={p.cues} {...tema.fim} /> : null}
+          {p.estilo === "jogo" ? <FimJogo cues={p.cues} /> : tema ? <CartelaFim cues={fimCues} {...tema.fim} /> : null}
         </>
       ) : (
         <>
           <Title titulo={p.titulo} cues={p.cues} handle={p.handle} />
           <Chip cues={p.cues} />
-          {tema ? <CartelaFim cues={p.cues} {...tema.fim} /> : null}
+          {tema ? <CartelaFim cues={fimCues} {...tema.fim} /> : null}
         </>
       )}
       <Captions lines={p.lines} />

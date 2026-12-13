@@ -29,7 +29,7 @@ q.padrao_reels.reels.regras.checklist.
    8 VARIEDADE: fórmula do gancho diferente das 2 primeiras de q.ultimas_formulas; estrutura diferente dos recentes.
    9 PADRÃO CINEMA (só Reels; no feed vale o tamanho): formato "cinema"; 6 a 12 linhas e 80 a 130 palavras; tema3d com um objeto
      3D em corte e várias peças que se movem (rico como a air fryer; sem personagens, sem clipe real); cues ligando cada movimento a
-     uma palavra da fala, com nomes claros de movimento; 2 a 4 títulos gigantes em números e palavras-chave; contador de progresso em
+     uma palavra da fala, com nomes claros de movimento, e os cues "parte2" (linha da parte 2) e "end" (última linha); 2 a 4 títulos gigantes em números e palavras-chave; contador de progresso em
      listas e passo a passo; fecha com UM pedido de comentário com recompensa.
    Média = soma / 9.
 3. Decida:

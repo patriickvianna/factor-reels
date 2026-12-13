@@ -20,6 +20,8 @@ sob medida, com os movimentos disparados pelas palavras da fala. Você mesmo apr
 ## O que criar (só isto; nada fora destes arquivos)
 - `remotion/src/explica/cenas/<Nome>3D.tsx`: a cena (export `const <Nome>3D: React.FC<{ cues: Record<string, number>; modo?: string }>`).
   Cada movimento citado nos cues do roteiro precisa existir e começar no cue dele (`cues["<movimento>"]`).
+  As cartelas do fim entram nos cues "parte2" e "end" (sem eles, no começo da penúltima e da última linha): a cena e os títulos
+  precisam abrir espaço para elas a partir daí (nada grande no terço de cima depois de "parte2").
 - `remotion/src/explica/temas/<chave>.tsx`: o tema (`TemaCinema`): Cena, 6 a 10 títulos (Anton nas palavras de impacto,
   Instrument Serif itálico dourado #F1C46B nas bonitas, vermelho #E8573F só para o erro; slam, máscara letra a letra, contador),
   as duas cartelas do fim (parte 2 e próximo tema, com o texto do roteiro), os cortes e o alfinete do segredo

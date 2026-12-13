@@ -43,6 +43,8 @@ travessão, sem "descubra", "confira", "incrível", "imperdível", "nesse vídeo
    - tema3d: descreva o objeto, o corte e as peças que se movem.
    - cues: em cada linha, a palavra exata que dispara cada movimento → nome do movimento em minúsculas_com_sublinhado
      (ex.: "valvula_abre", "sangue_sobe"). Se r.cenas_prontas já tiver a cena deste tema, use os movimentos dela e informe "cena".
+   - Cues obrigatórios das cartelas do fim: na linha da parte 2, a palavra que abre a pergunta → "parte2"; na última linha
+     (pedido de comentário) → "end".
    - Fórmula do gancho diferente das de k.ultimas_formulas.
    Legenda do post até 600 caracteres: promessa na 1ª linha, pedido de comentário repetido no fim, 3 a 5 hashtags. Grave:
    select public.reel_add_script('<AAAA-MM-DD>'::date, 'noite', '{"titulo":"<EXP:|CUR: ...>","formato":"cinema","formula":"...","tema3d":"...","segredo":"...","titulos":["..."],"linhas":[{"legenda":"...","fala":"(opcional)","cues":{"palavra":"movimento"}}],"cta":"...","legenda":"...","hashtags":"..."}'::jsonb, '<fontes json>'::jsonb);
