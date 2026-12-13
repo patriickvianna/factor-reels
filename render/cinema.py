@@ -64,6 +64,8 @@ def _sh(*args: str) -> str:
 def entregar(job: dict, out: Path, video: Path) -> dict:
     import main  # mesmas funções do robô principal: Release, porteiro e conferência
     import audio
+    import explica_amostra as ea
+    audio.TARGET_I = ea.LUFS  # o cinema foi aprovado em -12 LUFS (o PTK achou -14 baixo)
     rid = int(job["id"])
     props = json.loads((out / "props.json").read_text())
     dur = float(props["duration"])
