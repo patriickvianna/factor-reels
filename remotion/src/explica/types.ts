@@ -4,7 +4,7 @@
 import type { Line } from "../types";
 
 export type ExplicaProps = {
-  tema: "airfryer" | "coracao";
+  tema: string; // chave do tema em temas/index.ts (= reel_cenas.cena)
   titulo: string;
   lines: Line[];
   cues: Record<string, number>;

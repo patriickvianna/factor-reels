@@ -7,13 +7,13 @@ import { ThreeCanvas } from "@remotion/three";
 import { AbsoluteFill, Audio, OffthreadVideo, Sequence, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
 import { FONT, SAFE, SAFE_W, loadBrandFonts } from "../theme";
 import type { Line, Word } from "../types";
-import { AirFryer3D, hookEnd, ramp } from "./AirFryer3D";
+import { hookEnd, ramp } from "./AirFryer3D";
+import { Alfinete, Blocos, CartelaFim, centro, eo, FlashCorte, N, OURO, quando, spr, VERMELHO, type Bloco } from "./kit";
+import { TEMAS } from "./temas";
 import type { ExplicaProps } from "./types";
 
 loadBrandFonts();
 
-// tons naturais, sem a paleta da Factor
-const N = { text: "#F2EDE4", dim: "rgba(242,237,228,.42)", hi: "#E6D2AC", hiText: "#1E1B17", chip: "rgba(24,22,19,.62)" };
 
 const _chunk = (words: Word[], max = 34): Word[][] => {
   const out: Word[][] = [];
@@ -168,37 +168,6 @@ const Title: React.FC<{ titulo: string; cues: Record<string, number>; handle: st
   );
 };
 
-// Fim do vídeo: pergunta da parte 2 e pedido de tema (o que puxa comentário). Fica no alto, longe da legenda.
-const Fim: React.FC<{ cues: Record<string, number> }> = ({ cues }) => {
-  const frame = useCurrentFrame();
-  const { fps } = useVideoConfig();
-  const t = frame / fps;
-  const a = ramp(t, cues.parte2 ?? 999, 0.4);
-  const b = ramp(t, cues.end ?? 999, 0.4);
-  if (a <= 0) return null;
-  // cartela com fundo escuro translúcido: lê bem sobre a cena 3D sem esconder tudo
-  const card: React.CSSProperties = { position: "absolute", left: SAFE.left, width: SAFE_W, textAlign: "center", fontFamily: "Inter",
-    color: N.text, background: "rgba(18,16,13,.78)", borderRadius: 28, padding: "34px 30px 38px", boxSizing: "border-box",
-    boxShadow: "0 18px 60px rgba(0,0,0,.45)", backdropFilter: "blur(6px)" };
-  return (
-    <>
-      <div style={{ ...card, top: 360, opacity: a * (1 - b), translate: `0 ${(1 - a) * 16}px` }}>
-        <div style={{ fontWeight: 500, fontSize: 34, letterSpacing: "0.12em", color: "#E6D2AC" }}>PARTE 2</div>
-        <div style={{ fontWeight: 600, fontSize: 74, lineHeight: 1.08, marginTop: 10 }}>
-          Air fryer <span style={{ fontFamily: "Instrument Serif", fontStyle: "italic", fontWeight: 400 }}>x</span> forno
-        </div>
-        <div style={{ fontWeight: 500, fontSize: 44, marginTop: 14, opacity: 0.9 }}>quem gasta menos luz?</div>
-      </div>
-      <div style={{ ...card, top: 360, opacity: b, translate: `0 ${(1 - b) * 16}px` }}>
-        <div style={{ fontWeight: 600, fontSize: 64, lineHeight: 1.12 }}>
-          Qual aparelho eu abro <span style={{ fontFamily: "Instrument Serif", fontStyle: "italic", fontWeight: 400, color: "#F1DDB4" }}>no próximo?</span>
-        </div>
-        <div style={{ fontWeight: 500, fontSize: 40, marginTop: 16, opacity: 0.85 }}>Comenta aqui embaixo</div>
-      </div>
-    </>
-  );
-};
-
 // Gancho real: clipe vertical nos primeiros segundos, corte seco para o 3D logo depois de "não frita".
 const Gancho: React.FC<{ src: string; ate: number }> = ({ src, ate }) => {
   const { fps } = useVideoConfig();
@@ -214,157 +183,6 @@ const Gancho: React.FC<{ src: string; ate: number }> = ({ src, ate }) => {
 
 
 // ================= EDIÇÃO (04/12): títulos animados e HUD de jogo =================
-const norm = (w: string) => w.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]/g, "");
-// instante em que a palavra é falada (n-ésima ocorrência)
-const quando = (lines: Line[], palavra: string, n = 1): number => {
-  let c = 0;
-  for (const ln of lines) for (const w of ln.words ?? []) if (norm(w.text) === norm(palavra) && ++c === n) return w.start;
-  return 999;
-};
-const eo = (x: number) => 1 - Math.pow(1 - Math.max(0, Math.min(1, x)), 4);
-const spr = (x: number) => { // entrada com leve passagem do ponto (back-out)
-  const k = Math.max(0, Math.min(1, x)); const c = 1.9;
-  return 1 + (c + 1) * Math.pow(k - 1, 3) + c * Math.pow(k - 1, 2);
-};
-
-type Bloco = { de: number; ate: number; render: (k: number, t: number, saida: number) => React.ReactNode };
-
-const Blocos: React.FC<{ blocos: Bloco[] }> = ({ blocos }) => {
-  const frame = useCurrentFrame();
-  const { fps } = useVideoConfig();
-  const t = frame / fps;
-  return (
-    <>
-      {blocos.map((b, i) => {
-        if (t < b.de || t >= b.ate) return null;
-        const k = (t - b.de);
-        const saida = Math.max(0, Math.min(1, (t - (b.ate - 0.16)) / 0.16));
-        return <React.Fragment key={i}>{b.render(k, t, saida)}</React.Fragment>;
-      })}
-    </>
-  );
-};
-
-// palavra que entra letra a letra subindo por trás de uma máscara (reveal clássico de título)
-const Mascara: React.FC<{ texto: string; k: number; atraso?: number; estilo: React.CSSProperties }> = ({ texto, k, atraso = 0.022, estilo }) => (
-  <span aria-label={texto} style={{ display: "inline-flex", overflow: "hidden", paddingBottom: "0.06em", ...estilo }}>
-    {texto.split("").map((ch, i) => {
-      const p = eo((k - i * atraso) / 0.38);
-      return (
-        <span key={i} aria-hidden style={{ display: "inline-block", transform: `translateY(${(1 - p) * 105}%)`, whiteSpace: "pre" }}>{ch}</span>
-      );
-    })}
-  </span>
-);
-
-const TOPO = 300; // os títulos moram no terço de cima: a air fryer fica no meio e a legenda embaixo
-const centro: React.CSSProperties = { position: "absolute", left: 0, right: 0, top: TOPO, display: "flex", flexDirection: "column",
-  alignItems: "center", textAlign: "center", pointerEvents: "none" };
-const sombra = "0 6px 30px rgba(0,0,0,.55), 0 2px 4px rgba(0,0,0,.5)";
-const OURO = "#F1C46B";
-const VERMELHO = "#E8573F";
-
-// ---- versão A: cinema (tipografia de cozinha: Anton condensada + Instrument Serif itálico dourado) ----
-const titulosCinema = (p: ExplicaProps): Bloco[] => {
-  const c = (k: string) => p.cues[k] ?? 999;
-  const he = hookEnd(c);
-  const tNao = quando(p.lines, "não");
-  const tNunca = quando(p.lines, "nunca");
-  const tErro = c("corte");
-  const slam = (k: number) => 1 + 0.55 * (1 - spr(k / 0.26)); // entra grande e "bate"
-  const B: Bloco[] = [
-    { de: 0.12, ate: tNunca, render: (k, t, s) => (
-      <div style={{ ...centro, opacity: 1 - s }}>
-        <Mascara texto="Sua air fryer" k={k} estilo={{ fontFamily: "Inter", fontWeight: 800, fontSize: 66, color: "#fff", textShadow: sombra, letterSpacing: "-0.02em" }} />
-        {t >= tNao - 0.05 ? (
-          <div style={{ fontFamily: "Anton", fontSize: 210, lineHeight: 0.95, color: OURO, textShadow: sombra, letterSpacing: "0.005em",
-            transform: `scale(${slam(t - tNao + 0.05)}) rotate(${(1 - eo((t - tNao) / 0.3)) * -3}deg)` }}>NÃO FRITA</div>
-        ) : null}
-      </div>
-    ) },
-    { de: tNunca - 0.03, ate: Math.max(he + 0.9, tNunca + 1.1), render: (k, _t, s) => (
-      <div style={{ ...centro, opacity: 1 - s }}>
-        <div style={{ fontFamily: "Anton", fontSize: 170, lineHeight: 0.95, color: "#fff", textShadow: sombra, transform: `scale(${slam(k)})` }}>NUNCA</div>
-        <Mascara texto="fritou." k={k - 0.12} estilo={{ fontFamily: "Instrument Serif", fontStyle: "italic", fontSize: 150, color: OURO, textShadow: sombra, lineHeight: 0.95 }} />
-      </div>
-    ) },
-    { de: tErro - 0.03, ate: tErro + 1.5, render: (k, _t, s) => (
-      <div style={{ ...centro, opacity: 1 - s }}>
-        <div style={{ fontFamily: "Anton", fontSize: 180, color: VERMELHO, textShadow: sombra, transform: `scale(${slam(k)})` }}>1 ERRO</div>
-        <Mascara texto="que quase todo mundo comete" k={k - 0.1} atraso={0.012} estilo={{ fontFamily: "Inter", fontWeight: 800, fontSize: 46, color: "#fff", textShadow: sombra }} />
-      </div>
-    ) },
-    { de: c("hot") - 0.03, ate: c("hot") + 1.7, render: (k, _t, s) => {
-      const n = Math.round(200 * eo(k / 0.7));
-      return (
-        <div style={{ ...centro, opacity: 1 - s }}>
-          <div style={{ fontFamily: "Anton", fontSize: 260, lineHeight: 0.9, color: "#FFB15C", textShadow: `0 0 40px rgba(255,120,40,.65), ${sombra}`,
-            transform: `scale(${slam(k)})`, fontVariantNumeric: "tabular-nums" }}>{n}°C</div>
-        </div>
-      );
-    } },
-    { de: c("fan") - 0.03, ate: c("fan") + 1.3, render: (k, _t, s) => (
-      <div style={{ ...centro, opacity: 1 - s }}>
-        <Mascara texto="VENTILADOR" k={k} estilo={{ fontFamily: "Anton", fontSize: 150, color: "#fff", textShadow: sombra }} />
-      </div>
-    ) },
-    { de: c("down") - 0.03, ate: c("down") + 1.4, render: (k, _t, s) => (
-      <div style={{ ...centro, opacity: 1 - s }}>
-        <Mascara texto="redemoinho" k={k} estilo={{ fontFamily: "Instrument Serif", fontStyle: "italic", fontSize: 160, color: OURO, textShadow: sombra }} />
-        <Mascara texto="DE AR QUENTE" k={k - 0.15} estilo={{ fontFamily: "Anton", fontSize: 90, color: "#fff", textShadow: sombra }} />
-      </div>
-    ) },
-    { de: c("brown") - 0.03, ate: c("brown") + 1.3, render: (k, _t, s) => (
-      <div style={{ ...centro, opacity: 1 - s }}>
-        <div style={{ fontFamily: "Instrument Serif", fontStyle: "italic", fontSize: 190, color: OURO, textShadow: sombra, transform: `scale(${slam(k)})` }}>crocante</div>
-      </div>
-    ) },
-    { de: c("oil") - 0.03, ate: c("oil") + 1.3, render: (k, _t, s) => {
-      const risco = eo((k - 0.25) / 0.3);
-      return (
-        <div style={{ ...centro, opacity: 1 - s }}>
-          <div style={{ position: "relative", fontFamily: "Anton", fontSize: 128, color: "#fff", whiteSpace: "nowrap", textShadow: sombra, transform: `scale(${slam(k)})` }}>
-            QUASE SEM ÓLEO
-            <div style={{ position: "absolute", left: "-2%", top: "52%", height: 14, width: `${risco * 104}%`, background: OURO, borderRadius: 7, opacity: 0 }} />
-          </div>
-        </div>
-      );
-    } },
-    { de: c("crowd") - 0.35, ate: c("block") + 0.2, render: (k, _t, s) => (
-      <div style={{ ...centro, opacity: 1 - s }}>
-        <div style={{ fontFamily: "Anton", fontSize: 120, color: VERMELHO, textShadow: sombra, transform: `scale(${slam(k)})` }}>O ERRO:</div>
-        <Mascara texto="CESTO LOTADO" k={k - 0.2} estilo={{ fontFamily: "Anton", fontSize: 150, color: "#fff", textShadow: sombra }} />
-      </div>
-    ) },
-    { de: c("soggy") - 0.05, ate: c("parte2") - 0.2, render: (k, _t, s) => (
-      <div style={{ ...centro, opacity: 1 - s }}>
-        <div style={{ fontFamily: "Instrument Serif", fontStyle: "italic", fontSize: 180, color: "#d8cfa8", textShadow: sombra,
-          transform: `translateY(${eo(k / 0.9) * 26}px) scaleY(${1 - 0.12 * eo(k / 0.9)})` }}>murcha.</div>
-      </div>
-    ) },
-  ];
-  return B.map((b, i) => ({ ...b, ate: Math.min(b.ate, B[i + 1]?.de ?? b.ate) }));
-};
-
-// alfinete do "erro": fica no canto desde que a promessa é feita até ser revelado (laço aberto visível)
-const Alfinete: React.FC<{ de: number; ate: number; jogo?: boolean }> = ({ de, ate, jogo }) => {
-  const frame = useCurrentFrame();
-  const { fps } = useVideoConfig();
-  const t = frame / fps;
-  if (t < de + 1.5 || t > ate) return null;
-  const k = eo((t - de - 1.5) / 0.4);
-  const pulso = 1 + 0.04 * Math.sin(t * 6);
-  return (
-    <div style={{ position: "absolute", right: 60, top: 200, transform: `scale(${k * pulso})`, transformOrigin: "100% 0",
-      display: "flex", alignItems: "center", gap: 14, padding: "14px 22px", borderRadius: jogo ? 4 : 999,
-      background: "rgba(20,17,14,.78)", border: `2px solid ${VERMELHO}`, color: "#fff",
-      fontFamily: jogo ? "Silkscreen" : "Inter", fontWeight: jogo ? 700 : 800, fontSize: jogo ? 28 : 30 }}>
-      <span style={{ width: 34, height: 34, borderRadius: jogo ? 2 : 17, background: VERMELHO, display: "grid", placeItems: "center", fontSize: 24 }}>!</span>
-      O ERRO: ???
-    </div>
-  );
-};
-
 // ---- versão B: jogo (HUD de missão, barra de XP, espaços que destravam, LEVEL UP) ----
 const PIX = "Silkscreen";
 const Icone: React.FC<{ tipo: string; cor: string }> = ({ tipo, cor }) => {
@@ -504,23 +322,14 @@ const FimJogo: React.FC<{ cues: Record<string, number> }> = ({ cues }) => {
   );
 };
 
-// flash curtinho em cada corte de plano (sensação de montagem)
-const FlashCorte: React.FC<{ momentos: number[] }> = ({ momentos }) => {
-  const frame = useCurrentFrame();
-  const { fps } = useVideoConfig();
-  const t = frame / fps;
-  let o = 0;
-  for (const m of momentos) { const d = t - m; if (d >= 0 && d < 0.12) o = Math.max(o, (1 - d / 0.12) * 0.22); }
-  return o > 0 ? <AbsoluteFill style={{ background: "#fff8ea", opacity: o, mixBlendMode: "screen" }} /> : null;
-};
-
 export const Explica: React.FC<ExplicaProps> = (p) => {
   const { width, height } = useVideoConfig();
+  const tema = TEMAS[p.tema];
   return (
     <AbsoluteFill style={{ background: "#1d1b18" }}>
       <ThreeCanvas width={width} height={height} camera={{ fov: 34, near: 0.1, far: 60 }}
         gl={{ antialias: true }} onCreated={({ gl }) => { gl.localClippingEnabled = true; }}>
-        {p.tema === "airfryer" ? <AirFryer3D cues={p.cues} modo={p.estilo} /> : null}
+        {tema ? <tema.Cena cues={p.cues} modo={p.estilo} /> : null}
       </ThreeCanvas>
       {/* escurece de leve o pé da tela, para a legenda ler bem sobre qualquer fundo */}
       <AbsoluteFill style={{ background: "linear-gradient(180deg, rgba(0,0,0,0) 60%, rgba(0,0,0,.62) 74%, rgba(0,0,0,.62) 100%)" }} />
@@ -528,16 +337,16 @@ export const Explica: React.FC<ExplicaProps> = (p) => {
       {p.estilo === "cinema" || p.estilo === "jogo" ? (
         <>
           <AbsoluteFill style={{ background: "linear-gradient(180deg, rgba(10,8,6,.72) 0%, rgba(10,8,6,.45) 22%, rgba(10,8,6,0) 40%)" }} />
-          <FlashCorte momentos={[hookEnd((k) => p.cues[k] ?? 999), p.cues.corte, p.cues.hot, p.cues.crowd].filter((x) => x !== undefined) as number[]} />
-          <Blocos blocos={p.estilo === "jogo" ? titulosJogo(p) : titulosCinema(p)} />
-          {p.estilo === "jogo" ? <HudJogo p={p} /> : <Alfinete de={p.cues.corte ?? 999} ate={(p.cues.crowd ?? 999) - 0.4} />}
-          {p.estilo === "jogo" ? <FimJogo cues={p.cues} /> : <Fim cues={p.cues} />}
+          <FlashCorte momentos={tema ? tema.cortes(p.cues) : []} />
+          <Blocos blocos={p.estilo === "jogo" ? titulosJogo(p) : tema ? tema.titulos(p) : []} />
+          {p.estilo === "jogo" ? <HudJogo p={p} /> : tema ? <Alfinete {...tema.alfinete(p.cues)} /> : null}
+          {p.estilo === "jogo" ? <FimJogo cues={p.cues} /> : tema ? <CartelaFim cues={p.cues} {...tema.fim} /> : null}
         </>
       ) : (
         <>
           <Title titulo={p.titulo} cues={p.cues} handle={p.handle} />
           <Chip cues={p.cues} />
-          <Fim cues={p.cues} />
+          {tema ? <CartelaFim cues={p.cues} {...tema.fim} /> : null}
         </>
       )}
       <Captions lines={p.lines} />
