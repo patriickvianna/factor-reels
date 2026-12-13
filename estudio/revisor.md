@@ -30,7 +30,9 @@ q.padrao_reels.reels.regras.checklist.
    9 PADRÃO CINEMA (só Reels; no feed vale o tamanho): formato "cinema"; 6 a 12 linhas e 80 a 130 palavras; tema3d com um objeto
      3D em corte e várias peças que se movem (rico como a air fryer; sem personagens, sem clipe real); cues ligando cada movimento a
      uma palavra da fala, com nomes claros de movimento, e os cues "parte2" (linha da parte 2) e "end" (última linha); 2 a 4 títulos gigantes em números e palavras-chave; contador de progresso em
-     listas e passo a passo; fecha com UM pedido de comentário com recompensa.
+     listas e passo a passo; fecha com UM pedido de comentário com recompensa. Parte 2: se o roteiro promete parte 2, precisa
+     ter "parte2" {tema, pergunta} com um segundo vídeo que valha a pena (senão, peça para fechar com o tema do próximo); se
+     existe parte 2 prometida e ainda não feita, o Reels novo tem de ser ela ("parte_de").
    Média = soma / 9.
 3. Decida:
    - Problema só no ponto 6: corrija você mesmo sem mudar o conteúdo (Reels: public.reviewer_fix_reel(<id>, '<roteiro json completo>'::jsonb);

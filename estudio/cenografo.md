@@ -41,7 +41,12 @@ sob medida, com os movimentos disparados pelas palavras da fala. Você mesmo apr
    - movimento: um plano novo a cada ≤ 2,8 s, cada plano com movimento próprio; cada gatilho do roteiro mexe a cena;
    - cena: objeto 3D em corte, com pelo menos tantas peças se movendo quanto a air fryer; nada de tela parada, vazia ou simples demais;
    - títulos: 6 a 10, sem quebrar linha, sem cortar nas bordas, no terço de cima; alfinete do segredo visível até a revelação;
-   - câmera nunca atravessa peça; cartelas legíveis; a legenda embaixo continua legível.
+   - câmera nunca atravessa peça; a legenda embaixo continua legível;
+   - **cartelas do fim no tamanho da air fryer (padrão do PTK, 13/12):** linha principal com 64 a 74 px (Inter 600), linha de apoio
+     com 40 a 44 px, rótulo "PARTE 2" com 34 px; nada menor que isso;
+   - **nada da cena atrás dos títulos (padrão do PTK, 13/12):** enquanto um título ou cartela está na tela, o terço de cima
+     (y até ~760 px) fica livre de peças, molas, pinos e objetos; a câmera enquadra o objeto do meio para baixo ou afasta,
+     como na air fryer. Título por cima de peça reprova a cena.
    Se precisar ver de perto, abra os quadros um a um.
 5. Reprovou? Corrija só o que reprovou e confira de novo, até 5 rodadas nesta execução. Depois de CADA rodada reprovada,
    guarde o código num ramo separado (nunca no main): `git checkout -B cena/<chave> && git add <seus arquivos> && git commit -m "Cena <chave> em andamento (rodada N): <motivo>" && git -c push.negotiate=true push -f origin cena/<chave>`.

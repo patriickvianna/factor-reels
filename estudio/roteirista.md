@@ -43,6 +43,14 @@ travessão, sem "descubra", "confira", "incrível", "imperdível", "nesse vídeo
    - tema3d: descreva o objeto, o corte e as peças que se movem.
    - cues: em cada linha, a palavra exata que dispara cada movimento → nome do movimento em minúsculas_com_sublinhado
      (ex.: "valvula_abre", "sangue_sobe"). Se r.cenas_prontas já tiver a cena deste tema, use os movimentos dela e informe "cena".
+   - PARTE 2 (regra do PTK, 13/12): nem todo Reels precisa de parte 2. Use só quando o assunto render um segundo vídeo de
+     verdade; senão, feche pedindo o tema do próximo. Se prometer parte 2, ela PRECISA ser feita: grave no roteiro
+     "parte2": {"tema": "<o que o vídeo 2 explica>", "pergunta": "<a pergunta da cartela>"}. Toda rodada, ANTES de criar Reels
+     novo, confira as partes 2 prometidas e ainda não feitas:
+     select r.id, r.title, r.roteiro->'parte2' p2 from reels r where r.roteiro ? 'parte2' and r.status <> 'descartado' and r.origin <> 'teste'
+       and not exists (select 1 from reels c where (c.roteiro->>'parte_de') = r.id::text);
+     Se houver, o próximo Reels a criar é essa parte 2 (no máximo 3 dias depois da parte 1), com "parte_de": "<id da parte 1>" no
+     roteiro e, se for o mesmo objeto, "cena" igual à da parte 1.
    - Cues obrigatórios das cartelas do fim: na linha da parte 2, a palavra que abre a pergunta → "parte2"; na última linha
      (pedido de comentário) → "end".
    - Fórmula do gancho diferente das de k.ultimas_formulas.
