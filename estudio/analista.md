@@ -37,8 +37,9 @@ PASSO 3 — insert into agent_runs (agent, finished_at, ok, summary) values ('an
 "calendario":{"dados":"ok|insuficientes","dias":[{"data":"dd/mm","formato":"reels|sem_reels","horario":"hh:mm","motivo":"..."}]},
 "destaques":["até 3"],"atencao":["até 3"],"proximos_passos":["até 3"],"gut_alterado":[ids],"gut_novo":[ids]}. Escape aspas simples dobrando-as.
 
-PASSO 4 — Devolva em até 8 linhas, para o dono ler no celular: cliques da semana (e variação), melhor canal e nicho, o que mais
-publicou, vendas, 1 ponto de atenção, o CALENDÁRIO PROPOSTO destacando primeiro os dias SEM Reels e o porquê (ou "todos os dias com
-Reels"), os 3 próximos passos e quais prioridades do GUT mudaram.
+PASSO 4 — NÃO escreva relatório para o dono (decisão do PTK em 14/12, GUT #286): o resumo semanal chega a ele pelo bot do
+Telegram toda segunda às 8h02, montado a partir do registro do PASSO 3. Por isso o PASSO 3 precisa estar completo e correto
+(cliques, melhor_nicho, calendario, destaques, atencao, proximos_passos, gut_alterado, gut_novo). Ao terminar, devolva para a
+rodada do Estúdio só uma linha: "Analista: semana registrada (N mudanças no GUT, calendário <ok|com dias sem Reels>)".
 
 Regras: só afirme números que você consultou; não invente vendas, seguidores ou porcentagens; não use dados pessoais.

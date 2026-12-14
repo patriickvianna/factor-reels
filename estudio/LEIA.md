@@ -9,7 +9,8 @@ Cada etapa grava o que terminou no banco; se a rodada cair no meio, a do dia seg
 - limite_ok ou banco_ok = false → "Limite de uso perto do teto (Gestão → Limites): nada feito." e termine.
 
 ## Etapas
-1. **Analista** (só às segundas-feiras, horário de Brasília): siga `estudio/analista.md`.
+1. **Analista** (só às segundas-feiras, horário de Brasília): siga `estudio/analista.md`. O relatório da semana NÃO vai no fim
+   desta rodada: o bot do Telegram manda ao PTK toda segunda às 8h02, lendo o registro `analista-semanal` em agent_runs.
 2. **Roteirista**: siga `estudio/roteirista.md`.
 3. **Revisor**: rode como um AJUDANTE SEPARADO (ferramenta Agent), que recebe só o texto de `estudio/revisor.md` e acesso ao Supabase,
    sem o raciocínio do Roteirista. Quem escreve não aprova o próprio texto. Se a ferramenta Agent não existir, faça a revisão você
@@ -37,3 +38,4 @@ Cada etapa grava o que terminou no banco; se a rodada cair no meio, a do dia seg
 
 ## Fim
 Responda em até 6 linhas: o que cada etapa fez (feed, Reels, revisão, cena) e qualquer coisa que precise do PTK.
+Na segunda, o Analista entra com uma linha só (o resumo da semana é do bot do Telegram, não desta resposta).
