@@ -13,6 +13,14 @@ on:
         description: "Mostrar o uso por projeto e por rota (diagnóstico)"
         type: boolean
         default: false
+      metrica:
+        description: "Métrica para consultar no diagnóstico (opcional)"
+        type: string
+        default: ""
+      grupo:
+        description: "Agrupar por (diagnóstico)"
+        type: string
+        default: "route"
 permissions:
   contents: read
   id-token: write
@@ -54,4 +62,15 @@ jobs:
           d=json.load(open('proj.json'))
           print(json.dumps({k: d.get(k) for k in ('groupBy','allowances','period')}, ensure_ascii=False)[:6000])
           "
-          npx -y vercel@latest metrics --help --token "$VERCEL_TOKEN" 2>&1 | head -40 || true
+          npx -y vercel@latest metrics schema --json --token "$VERCEL_TOKEN" -p factor-ofertas > schema.json 2>/dev/null || true
+          python3 -c "
+          import json,re
+          d=json.load(open('schema.json'))
+          items=d if isinstance(d,list) else d.get('metrics', d.get('items', []))
+          for m in items:
+              t=json.dumps(m)
+              if re.search(r'cpu|invocation|duration', t, re.I): print(t[:600])
+          " || head -c 3000 schema.json
+          if [ -n "${{ inputs.metrica }}" ]; then
+            npx -y vercel@latest metrics ${{ inputs.metrica }} -p factor-ofertas --since 7d --group-by ${{ inputs.grupo }} -n 20 --json --token "$VERCEL_TOKEN" 2>&1 | head -c 6000
+          fi
