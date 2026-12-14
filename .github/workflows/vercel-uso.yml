@@ -66,14 +66,10 @@ jobs:
           python3 -c "
           import json
           d=json.load(open('dia.json'))
-          b=d.get('breakdown') or {}
-          rows=b if isinstance(b,list) else b.get('periods', b.get('items', []))
-          for r in (rows if isinstance(rows,list) else []):
-              svc=r.get('services') or []
-              cpu=[s for s in svc if 'cpu' in json.dumps(s).lower()]
-              print(r.get('period') or r.get('start') or r.get('date'), json.dumps(cpu)[:220])
-          if not rows: print(json.dumps(b)[:2500])
-          " || head -c 2000 dia.json
+          for a in d.get('allowances') or []:
+              if a.get('percentUsed', 0) < 10: continue
+              print(a['name'], ' '.join(f\"{p['periodKey'][5:]}={p['percentUsed']:.1f}%\" for p in a.get('periods', [])))
+          " || true
           npx -y vercel@latest metrics schema --json --token "$VERCEL_TOKEN" -p factor-ofertas > schema.json 2>/dev/null || true
           python3 -c "
           import json,re
