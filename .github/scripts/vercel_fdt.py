@@ -44,7 +44,8 @@ def main() -> None:
         print(round(to_gb(qtd, str(s.get("unit") or s.get("units") or "gb")), 3))
         return
     sys.stderr.write("Fast Data Transfer não encontrado. Serviços: " + ", ".join(names) + "\n")
-    sys.stderr.write(json.dumps(services[:3], ensure_ascii=False)[:1500] + "\n")
+    resumo = {k: (v if not isinstance(v, (list, dict)) else (v[:3] if isinstance(v, list) else v)) for k, v in data.items()}
+    sys.stderr.write("Estrutura recebida: " + json.dumps(resumo, ensure_ascii=False)[:3000] + "\n")
     sys.exit(1)
 
 
