@@ -10,6 +10,13 @@ Cada etapa grava o que terminou no banco; se a rodada cair no meio, a do dia seg
   o conteúdo fica na fila, pronto, até a publicação voltar. Nunca publique nem agende nada por conta própria.
 - limite_ok ou banco_ok = false → "Limite de uso perto do teto (Gestão → Limites): nada feito." e termine.
 
+## Passo 0b (sempre): o mapa do processo
+`select public.agent_guidelines_get('processo') as processo, public.agent_guidelines_get('reels') as padrao;`
+- Leia o MAPA DO PROCESSO antes de qualquer etapa: ele diz de onde vem o que cada papel recebe e para onde vai o que entrega,
+  em que status, e o que fazer quando algo muda. Ele vale sobre este arquivo e sobre os manuais de cada papel; se encontrar
+  diferença, siga o mapa e abra o alerta 'processo:<papel>' pedindo a correção do manual.
+- Grave no summary do agent_runs de cada papel: "processo_versao" e "padrao_versao" lidos.
+
 ## Etapas
 1. **Analista** (só às segundas-feiras, horário de Brasília): siga `estudio/analista.md`. O relatório da semana NÃO vai no fim
    desta rodada: o bot do Telegram manda ao PTK toda segunda às 8h02, lendo o registro `analista-semanal` em agent_runs.
