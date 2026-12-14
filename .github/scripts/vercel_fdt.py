@@ -1,52 +1,35 @@
-"""Extrai o Fast Data Transfer (em GB) da saída de `vercel billing usage --json` (workflow vercel-uso.yml).
+"""Lê a saída de `vercel billing usage --json` (workflow vercel-uso.yml) e resume as cotas do plano Hobby.
 
-Procura o serviço cujo nome fala em "Fast Data Transfer" e converte a quantidade para GB.
-Se não achar, mostra os nomes dos serviços e sai com erro, para a gente ajustar.
+No Hobby a Vercel devolve "allowances": cada cota com nome, usado, limite, unidade e % usado
+(Active CPU, Fast Origin Transfer, Fast Data Transfer, Provisioned Memory…). Limites mostra a cota
+mais apertada (maior %) e lista todas na nota. Saída: JSON {"pct": n, "nota": "..."}.
 Uso: python3 vercel_fdt.py uso.json
 """
 import json
-import re
 import sys
 
-UNIT = {"b": 1e-9, "byte": 1e-9, "bytes": 1e-9, "kb": 1e-6, "mb": 1e-3, "gb": 1.0, "tb": 1e3}
 
-
-def to_gb(qtd: float, unit: str) -> float:
-    u = (unit or "gb").strip().lower()
-    return qtd * UNIT.get(u, 1.0)
+def br(n: float, d: int = 1) -> str:
+    return f"{n:,.{d}f}".replace(",", "X").replace(".", ",").replace("X", ".")
 
 
 def main() -> None:
     data = json.load(open(sys.argv[1]))
-    services = data.get("services") or []
-    names = []
-    for s in services:
-        name = str(s.get("name") or s.get("service") or s.get("label") or "")
-        names.append(name)
-        if not re.search(r"fast\s*data\s*transfer", name, re.I):
+    cotas = []
+    for a in data.get("allowances") or []:
+        try:
+            pct = float(a.get("percentUsed"))
+        except (TypeError, ValueError):
             continue
-        qtd = None
-        for k in ("usage", "quantity", "value", "amount", "used"):
-            v = s.get(k)
-            if isinstance(v, dict):
-                v = v.get("value", v.get("quantity"))
-            if isinstance(v, (int, float)):
-                qtd = float(v)
-                break
-            if isinstance(v, str) and re.match(r"^[\d.,]+", v.strip()):
-                m = re.match(r"^([\d.,]+)\s*([a-zA-Z]*)", v.strip())
-                qtd = float(m.group(1).replace(",", ""))
-                if m.group(2):
-                    s.setdefault("unit", m.group(2))
-                break
-        if qtd is None:
-            continue
-        print(round(to_gb(qtd, str(s.get("unit") or s.get("units") or "gb")), 3))
-        return
-    sys.stderr.write("Fast Data Transfer não encontrado. Serviços: " + ", ".join(names) + "\n")
-    resumo = {k: (v if not isinstance(v, (list, dict)) else (v[:3] if isinstance(v, list) else v)) for k, v in data.items()}
-    sys.stderr.write("Estrutura recebida: " + json.dumps(resumo, ensure_ascii=False)[:3000] + "\n")
-    sys.exit(1)
+        cotas.append((pct, str(a.get("name") or a.get("product") or "?"), a.get("used"), a.get("limit") or a.get("included"), a.get("unit") or ""))
+    if not cotas:
+        sys.stderr.write("Nenhuma cota encontrada. Estrutura: " + json.dumps({k: data[k] for k in list(data)[:8]}, ensure_ascii=False)[:3000] + "\n")
+        sys.exit(1)
+    cotas.sort(reverse=True)
+    partes = [f"{n} {br(p)}% ({br(float(u or 0))} de {br(float(l or 0), 0)} {un})" for p, n, u, l, un in cotas]
+    nota = ("Plano Hobby da Vercel, últimos 30 dias, lido sozinho 1x por dia. A barra mostra a cota mais apertada: "
+            + cotas[0][1] + ". Todas: " + " · ".join(partes) + ".")
+    print(json.dumps({"pct": round(cotas[0][0], 1), "nota": nota}, ensure_ascii=False))
 
 
 if __name__ == "__main__":

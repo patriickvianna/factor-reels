@@ -1,6 +1,7 @@
 # Leitura diária do uso da Vercel (painel da Factor) para a tela Gestão → Limites (14/12, pedido do PTK).
 # Usa o comando oficial da Vercel (vercel billing usage --json) com a chave VERCEL_TOKEN (segredo deste repositório)
-# e grava o Fast Data Transfer do período, em GB, no Supabase pelo porteiro (reels-runner, ação "uso_vercel").
+# e grava no Supabase, pelo porteiro (reels-runner, ação "uso_vercel"), a cota mais apertada do plano Hobby (em %)
+# e a lista de todas (Active CPU, Fast Origin Transfer, Fast Data Transfer, memória…).
 # Sem chave cadastrada, o passo avisa e termina sem erro.
 name: Uso da Vercel
 on:
@@ -28,12 +29,12 @@ jobs:
         run: |
           if [ -z "$VERCEL_TOKEN" ]; then echo "::warning::VERCEL_TOKEN não cadastrada nos segredos do repositório"; echo "gb=" >> "$GITHUB_OUTPUT"; exit 0; fi
           npx -y vercel@latest billing usage --json --token "$VERCEL_TOKEN" > uso.json 2> erro.txt || { cat erro.txt; exit 1; }
-          GB=$(python3 .github/scripts/vercel_fdt.py uso.json)
-          echo "Fast Data Transfer no período: ${GB} GB"
-          echo "gb=$GB" >> "$GITHUB_OUTPUT"
+          python3 .github/scripts/vercel_fdt.py uso.json > resumo.json
+          cat resumo.json
+          echo "gb=1" >> "$GITHUB_OUTPUT"
       - name: Gravar em Limites
         if: steps.uso.outputs.gb != ''
         run: |
-          R=$(.github/scripts/api.sh "{\"action\":\"uso_vercel\",\"gb\":${{ steps.uso.outputs.gb }}}")
+          R=$(.github/scripts/api.sh "$(jq -c '{action: "uso_vercel", pct: .pct, nota: .nota}' resumo.json)")
           echo "$R"
           echo "$R" | jq -e '.ok == true' > /dev/null
