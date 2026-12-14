@@ -4,8 +4,10 @@ Uma tarefa agendada só faz, em sequência: (segunda) Analista → Roteirista �
 Cada etapa grava o que terminou no banco; se a rodada cair no meio, a do dia seguinte continua de onde parou.
 
 ## Passo 0 (sempre)
-`select public.operation_paused() as p, public.tool_gate('agentes', 1) as limite_ok, public.tool_gate('banco', 0) as banco_ok;`
-- p = true → "Operação pausada: nada feito." e termine (a não ser que a tarefa diga MODO TESTE).
+`select public.production_paused() as p, public.tool_gate('agentes', 1) as limite_ok, public.tool_gate('banco', 0) as banco_ok;`
+- p = true → "Produção pausada: nada feito." e termine (a não ser que a tarefa diga MODO TESTE).
+- A PUBLICAÇÃO pausada (`operation_paused()`) NÃO para o Estúdio (PTK, 14/12): com ela pausada, o Estúdio continua produzindo e
+  o conteúdo fica na fila, pronto, até a publicação voltar. Nunca publique nem agende nada por conta própria.
 - limite_ok ou banco_ok = false → "Limite de uso perto do teto (Gestão → Limites): nada feito." e termine.
 
 ## Etapas
