@@ -5,6 +5,12 @@
 name: Conferente de ofertas
 on:
   workflow_dispatch:
+    inputs:
+      modo:
+        description: "busca (padrão: produtos da última busca) ou acervo (recategoriza o que estava em Em alta/Achadinho)"
+        type: choice
+        options: [busca, acervo]
+        default: busca
 permissions:
   contents: read
   id-token: write
@@ -16,11 +22,12 @@ env:
 jobs:
   conferir:
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
         with: { sparse-checkout: .github/scripts }
       - name: Conferir categoria e repetidos
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          MODO: ${{ inputs.modo || 'busca' }}
         run: python3 .github/scripts/conferente.py

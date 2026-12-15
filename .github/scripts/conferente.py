@@ -75,9 +75,9 @@ def gemini(prompt: str, key: str) -> tuple[dict, str]:
             except urllib.error.HTTPError as e:
                 ultimo = f"{modelo} HTTP {e.code}: {e.read()[:300]!r}"
                 print(ultimo, file=sys.stderr)
-                if e.code in (404, 400):
-                    break  # modelo indisponível: tenta o próximo
-                time.sleep(20 * (tentativa + 1))  # 429/5xx: espera e tenta de novo
+                if e.code in (404, 400) or (e.code == 503 and tentativa >= 1):
+                    break  # modelo indisponível ou sobrecarregado: passa para o próximo
+                time.sleep(10 if e.code == 503 else 20 * (tentativa + 1))  # 429/5xx: espera e tenta de novo
             except Exception as e:  # resposta fora do formato
                 ultimo = f"{modelo}: {e}"
                 time.sleep(5)
@@ -148,9 +148,38 @@ def validar(res: dict, lote: dict) -> dict:
     return {"categorias": cats, "grupos": grupos}
 
 
+def acervo(key: str) -> None:
+    """Põe na categoria certa os produtos que estavam em "Em alta"/"Achadinho" (até 4 lotes de 300 por rodada)."""
+    for rodada in range(4):
+        inicio = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+        lote = api({"action": "acervo_lote", "limit": 300})
+        itens = lote.get("itens") or []
+        if not itens:
+            print("acervo: nada mais para recategorizar")
+            return
+        fake = {"categorias": lote["categorias"], "na_fila": [],
+                "novos": [{"id": i + 1, **p} for i, p in enumerate(itens)]}
+        prompt = montar_prompt(fake).split("TAREFA 2")[0] + (
+            'Responda SÓ com JSON: {"categorias": [{"id": <id>, "categoria": "<chave existente ou null>", "nova": "<nome da nova ou null>"}]}'
+            "\nInclua TODOS os produtos.")
+        res, modelo = gemini(prompt, key)
+        final = validar({"categorias": res.get("categorias", []), "grupos": []}, fake)
+        por_pid = [{"pid": itens[c["id"] - 1]["pid"], "categoria": c["categoria"], "nova": c["nova"]}
+                   for c in final["categorias"] if c["categoria"] or c["nova"]]
+        salvo = api({"action": "acervo_salvar", "resultado": {"categorias": por_pid}, "modelo": modelo, "started_at": inicio})
+        print(f"acervo rodada {rodada + 1}:", json.dumps(salvo, ensure_ascii=False))
+        if not salvo.get("recategorizados"):
+            return  # nada mudou: evita repetir o mesmo lote
+
+
 def main() -> None:
     inicio = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
     key = os.environ.get("GEMINI_API_KEY", "")
+    if os.environ.get("MODO") == "acervo":
+        if not key:
+            raise SystemExit("sem chave do Gemini")
+        acervo(key)
+        return
     lote = api({"action": "conferente_lote", "limit": 400})
     if not lote.get("ok"):
         raise SystemExit(f"lote: {lote}")
