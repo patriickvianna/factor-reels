@@ -1,0 +1,147 @@
+# Conferente da Factor Ofertas (PTK, 15/12) — roda logo depois de cada busca (6h e 14h), para TODAS as lojas.
+# 1) Categoria: põe cada produto novo na categoria certa pelo que ele é. Usa uma categoria existente sempre que servir;
+#    cria uma nova só quando nenhuma serve, com o nome do tipo de produto (nunca marca, nunca "Outros").
+# 2) Repetidos: junta anúncios do MESMO produto (inclusive de lojas diferentes). Variação (kit x unidade, tamanho,
+#    volume, cor, aroma, quantidade, preço bem diferente) NÃO é repetido. Quem fica em cada grupo é decidido no banco
+#    pela regra do PTK: melhor posição em mais vendidos → maior comissão → mais vendas.
+# Entrada e saída pelo porteiro (reels-runner) com o token OIDC do GitHub. Chave do Gemini: segredo GEMINI_API_KEY.
+import json
+import os
+import subprocess
+import sys
+import time
+import urllib.error
+import urllib.request
+
+MODELOS = ["gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-2.0-flash"]
+API = os.path.join(os.path.dirname(__file__), "api.sh")
+
+
+def api(payload: dict) -> dict:
+    out = subprocess.run(["bash", API, json.dumps(payload, ensure_ascii=False)], capture_output=True, text=True, check=True)
+    return json.loads(out.stdout or "{}")
+
+
+def log(ok: bool, texto: str) -> None:
+    try:
+        api({"action": "log", "agent": "conferente", "ok": ok, "step": "conferencia", "text": texto[-2500:]})
+    except Exception as e:  # o log nunca derruba a rodada
+        print("log falhou:", e, file=sys.stderr)
+
+
+def gemini(prompt: str, key: str) -> tuple[dict, str]:
+    corpo = json.dumps({
+        "contents": [{"role": "user", "parts": [{"text": prompt}]}],
+        "generationConfig": {"temperature": 0.1, "responseMimeType": "application/json"},
+    }).encode()
+    ultimo = ""
+    for modelo in MODELOS:
+        for tentativa in range(3):
+            url = f"https://generativelanguage.googleapis.com/v1beta/models/{modelo}:generateContent?key={key}"
+            req = urllib.request.Request(url, data=corpo, headers={"Content-Type": "application/json"})
+            try:
+                with urllib.request.urlopen(req, timeout=240) as r:
+                    data = json.loads(r.read())
+                texto = data["candidates"][0]["content"]["parts"][0]["text"]
+                return json.loads(texto), modelo
+            except urllib.error.HTTPError as e:
+                ultimo = f"{modelo} HTTP {e.code}"
+                if e.code in (404, 400):
+                    break  # modelo indisponível: tenta o próximo
+                time.sleep(20 * (tentativa + 1))  # 429/5xx: espera e tenta de novo
+            except Exception as e:  # resposta fora do formato
+                ultimo = f"{modelo}: {e}"
+                time.sleep(5)
+    raise RuntimeError(f"Gemini não respondeu: {ultimo}")
+
+
+def linha(p: dict) -> str:
+    return f"{p['id']} | {p['loja']} | {p.get('vendedor') or '-'} | R$ {p.get('preco')} | {p['titulo']}"
+
+
+def montar_prompt(lote: dict) -> str:
+    cats = "\n".join(f"- {c['key']}: {c['label']}" for c in lote["categorias"])
+    novos = "\n".join(linha(p) for p in lote["novos"])
+    fila = "\n".join(linha(p) for p in lote["na_fila"])
+    return f"""Você confere os produtos que um site brasileiro de ofertas acabou de encontrar nas lojas (Shopee, Mercado Livre e outras).
+
+CATEGORIAS QUE JÁ EXISTEM (chave: nome):
+{cats}
+
+PRODUTOS NOVOS (id | loja | vendedor | preço | título):
+{novos}
+
+PRODUTOS QUE JÁ ESTÃO NA FILA OU SAÍRAM NOS ÚLTIMOS 3 DIAS (id | loja | vendedor | preço | título):
+{fila or "(nenhum)"}
+
+TAREFA 1 — CATEGORIA de cada produto NOVO, pelo que o produto É (não pela palavra que achou ele):
+- Use a chave de uma categoria existente sempre que ela servir bem.
+- Só se nenhuma servir, proponha uma categoria nova em "nova": nome curto do TIPO de produto, em português, 1 ou 2 palavras,
+  como uma seção de loja (ex.: "Pet", "Ferramentas", "Bebês", "Papelaria"). Nunca marca, nunca nome do produto,
+  nunca "Outros", "Diversos" ou "Variados". Produtos parecidos deste lote vão para a MESMA categoria nova.
+
+TAREFA 2 — REPETIDOS: agrupe anúncios do MESMO produto (mesmo item, mesma versão), inclusive de lojas ou vendedores diferentes.
+- Compare os novos entre si e com os da fila.
+- NÃO é repetido quando muda qualquer variação: kit x unidade, quantidade, tamanho, volume (100 ml x 200 ml), cor, aroma/fragrância,
+  modelo ou composição do kit. Preço muito diferente (mais de 15%) normalmente indica variação.
+- Na dúvida, NÃO agrupe.
+
+Responda SÓ com JSON neste formato:
+{{"categorias": [{{"id": <id>, "categoria": "<chave existente ou null>", "nova": "<nome da nova ou null>"}}],
+  "grupos": [[<id>, <id>], ...]}}
+"categorias" precisa ter TODOS os produtos novos. "grupos" só com grupos de 2 ou mais ids."""
+
+
+def validar(res: dict, lote: dict) -> dict:
+    novos = {int(p["id"]) for p in lote["novos"]}
+    todos = novos | {int(p["id"]) for p in lote["na_fila"]}
+    chaves = {c["key"] for c in lote["categorias"]}
+    cats = []
+    for c in res.get("categorias", []):
+        try:
+            i = int(c.get("id"))
+        except (TypeError, ValueError):
+            continue
+        if i not in novos:
+            continue
+        chave = c.get("categoria") if c.get("categoria") in chaves else None
+        nova = (c.get("nova") or "").strip() if not chave else None
+        if nova and (len(nova) > 30 or nova.lower() in {"outros", "diversos", "variados", "geral"}):
+            nova = None
+        cats.append({"id": i, "categoria": chave, "nova": nova or None})
+    vistos = {c["id"] for c in cats}
+    cats += [{"id": i, "categoria": None, "nova": None} for i in novos - vistos]  # conferido, mantém a categoria atual
+    grupos = []
+    for g in res.get("grupos", []):
+        ids = sorted({int(x) for x in g if str(x).lstrip("-").isdigit() and int(x) in todos})
+        if len(ids) >= 2 and any(i in novos for i in ids):
+            grupos.append(ids)
+    return {"categorias": cats, "grupos": grupos}
+
+
+def main() -> None:
+    inicio = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+    key = os.environ.get("GEMINI_API_KEY", "")
+    lote = api({"action": "conferente_lote", "limit": 400})
+    if not lote.get("ok"):
+        raise SystemExit(f"lote: {lote}")
+    if not lote.get("novos"):
+        print("nada novo para conferir")
+        return
+    if not key:
+        log(False, "GEMINI_API_KEY não cadastrada nos segredos do factor-reels; a aprovação segue sem conferência em 90 min.")
+        raise SystemExit("sem chave do Gemini")
+    try:
+        res, modelo = gemini(montar_prompt(lote), key)
+        final = validar(res, lote)
+    except Exception as e:
+        log(False, f"conferência não terminou: {e}. A aprovação segue sem conferência em 90 min.")
+        raise
+    salvo = api({"action": "conferente_salvar", "resultado": final, "modelo": modelo, "started_at": inicio})
+    print(json.dumps({"novos": len(lote["novos"]), "grupos": final["grupos"], "salvo": salvo}, ensure_ascii=False))
+    if not salvo.get("ok"):
+        raise SystemExit(f"salvar: {salvo}")
+
+
+if __name__ == "__main__":
+    main()

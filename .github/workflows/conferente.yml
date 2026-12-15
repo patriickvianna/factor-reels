@@ -1,0 +1,26 @@
+# Conferente da Factor Ofertas (PTK, 15/12): depois de cada busca de ofertas (6h e 14h, todas as lojas),
+# confere categoria e repetidos dos produtos novos com o Gemini grátis e grava pelo porteiro (reels-runner).
+# Quem acorda: o agendador do Supabase (cron conferente-pos-busca → reels-runner {"acordar":"conferente.yml"}).
+# Sem chave do Gemini, a rodada avisa e termina; a aprovação segue sozinha 90 min depois da busca.
+name: Conferente de ofertas
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+  id-token: write
+concurrency:
+  group: conferente
+  cancel-in-progress: false
+env:
+  FN_URL: https://fojvvrtctfowdhdgmske.supabase.co/functions/v1/reels-runner
+jobs:
+  conferir:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: .github/scripts }
+      - name: Conferir categoria e repetidos
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: python3 .github/scripts/conferente.py
