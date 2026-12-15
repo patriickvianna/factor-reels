@@ -148,9 +148,9 @@ def validar(res: dict, lote: dict) -> dict:
     return {"categorias": cats, "grupos": grupos}
 
 
-def acervo(key: str) -> None:
+def acervo(key: str, rodadas: int = 6) -> None:
     """Põe na categoria certa os produtos ativos ainda não conferidos (até 6 lotes de 300 por rodada)."""
-    for rodada in range(6):
+    for rodada in range(rodadas):
         inicio = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
         lote = api({"action": "acervo_lote", "limit": 300})
         itens = lote.get("itens") or []
@@ -185,6 +185,8 @@ def main() -> None:
         raise SystemExit(f"lote: {lote}")
     if not lote.get("novos"):
         print("nada novo para conferir")
+        if key:
+            acervo(key, rodadas=2)
         return
     if not key:
         log(False, "GEMINI_API_KEY não cadastrada nos segredos do factor-reels; a aprovação segue sem conferência em 90 min.")
@@ -199,6 +201,11 @@ def main() -> None:
     print(json.dumps({"novos": len(lote["novos"]), "grupos": final["grupos"], "salvo": salvo}, ensure_ascii=False))
     if not salvo.get("ok"):
         raise SystemExit(f"salvar: {salvo}")
+    # Sobra de tempo: confere mais um pouco do acervo antigo (até todo produto ativo estar na categoria certa).
+    try:
+        acervo(key, rodadas=2)
+    except Exception as e:
+        print("acervo depois da busca:", e, file=sys.stderr)
 
 
 if __name__ == "__main__":
