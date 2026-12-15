@@ -133,9 +133,9 @@ function shots(cue: (k: string) => number): Shot[] {
     // gancho: macro na ponta escrevendo, já em corte, puxando para trás
     { at: 0, a: C(1.3, 0.85, 2.4, 0.15, 0.0), b: C(1.15, 0.8, 4.0, 0.3, 0.0), dur: 2.4 },
     // a caneta inteira na folha
-    { at: he, a: C(0.55, 0.3, 17.5, HALF, 1.3), b: C(0.42, 0.3, 16.5, HALF, 1.3) },
-    { at: he + 1.4, a: C(-0.35, 0.34, 15.0, HALF, 1.2), b: C(-0.22, 0.32, 14.0, HALF, 1.2) },
-    { at: cue("corte") - 0.08, a: C(0.2, 0.2, 15.5, HALF, 1.25), b: C(0.08, 0.2, 14.5, HALF, 1.25) },
+    { at: he, a: C(0.55, 0.3, 13.0, HALF, 0.75), b: C(0.42, 0.3, 12.2, HALF, 0.75) },
+    { at: he + 1.4, a: C(-0.35, 0.34, 12.0, HALF, 0.7), b: C(-0.22, 0.32, 11.2, HALF, 0.7) },
+    { at: cue("corte") - 0.08, a: C(0.2, 0.2, 12.0, HALF, 0.7), b: C(0.08, 0.2, 11.2, HALF, 0.7) },
     // carga com tinta grossa
     { at: cue("tubo_tinta") - 0.08, a: C(0.12, 0.16, 5.4, 2.4, 0.75), b: C(-0.05, 0.16, 4.8, 2.2, 0.7) },
     // a tinta desce pelo tubo
@@ -149,16 +149,16 @@ function shots(cue: (k: string) => number): Shot[] {
     // tampa a ponta
     { at: cue("esfera_veda") - 0.08, a: C(1.5, 0.8, 1.8, 0.1, 0.0), b: C(1.38, 0.84, 1.55, 0.1, 0.0) },
     // o furinho no topo da carga
-    { at: cue("furo_ar") - 0.08, a: C(0.25, 0.18, 4.2, TUBE_Y1 - 0.4, 0.7), b: C(0.1, 0.16, 3.8, TUBE_Y1 - 0.4, 0.65) },
+    { at: cue("furo_ar") - 0.08, a: C(0.05, 0.3, 2.7, TUBE_Y1 - 0.25, 0.3), b: C(-0.08, 0.28, 2.3, TUBE_Y1 - 0.25, 0.28) },
     { at: cue("furo_ar") + 2.6, a: C(-0.3, 0.2, 8.0, 3.6, 0.95), b: C(-0.2, 0.2, 7.2, 3.4, 0.9) },
     // de cabeça pra baixo: caneta inteira girando
-    { at: cue("caneta_vira") - 0.08, a: C(0.3, 0.2, 17.5, HALF, 1.6), b: C(0.15, 0.2, 16.5, HALF, 1.6) },
+    { at: cue("caneta_vira") - 0.08, a: C(0.3, 0.2, 14.0, HALF, 1.0), b: C(0.15, 0.2, 13.2, HALF, 1.0) },
     { at: cue("caneta_vira") + 2.0, a: C(-0.2, 0.16, 6.4, 1.0, 0.75), b: C(-0.08, 0.16, 5.8, 1.0, 0.7) },
     // a bolinha gira seca
     { at: cue("falha") - 0.08, a: C(0.25, 0.12, 3.4, 0.6, 0.12), b: C(0.12, 0.12, 3.0, 0.6, 0.1) },
     // fim: plano aberto, caneta pequena no meio-baixo da tela (as cartelas ficam em cima)
-    { at: cue("parte2") - 0.05, a: C(0.45, 0.3, 21.0, HALF, 2.6), b: C(0.3, 0.3, 20.5, HALF, 2.6), dur: 3.2 },
-    { at: cue("end") - 0.05, a: C(0.1, 0.3, 20.5, HALF, 2.6), b: C(0.4, 0.3, 20.5, HALF, 2.6), dur: 5 },
+    { at: cue("parte2") - 0.05, a: C(0.45, 0.3, 17.5, HALF, 2.3), b: C(0.3, 0.3, 17.0, HALF, 2.3), dur: 3.2 },
+    { at: cue("end") - 0.05, a: C(0.1, 0.3, 17.0, HALF, 2.3), b: C(0.4, 0.3, 17.0, HALF, 2.3), dur: 5 },
   ];
   return list.filter((s) => s.at < 900).sort((x, y) => x.at - y.at);
 }
@@ -312,7 +312,7 @@ export const Caneta3D: React.FC<{ cues: Record<string, number>; modo?: string }>
       <directionalLight position={[-3, 5, -6]} intensity={1.0} color="#dfe6ee" />
       <pointLight position={[pontaMundo.x, pontaMundo.y + 0.3, 0.6]} intensity={brilhoBola * 1.6 + veda * 1.2} distance={2.2} decay={2} color="#ffc66b" />
       <pointLight position={[pontaMundo.x, pontaMundo.y + 0.3, 0.6]} intensity={seca * 1.8} distance={2.2} decay={2} color="#ff5a3d" />
-      <pointLight position={[furoMundo.x, furoMundo.y + 0.3, 0.8]} intensity={furoBrilho * 1.4} distance={2.5} decay={2} color="#ffd9a0" />
+      <pointLight position={[furoMundo.x, furoMundo.y + 0.3, 0.8]} intensity={0.6 * ar + furoBrilho * 2.2} distance={3} decay={2} color="#ffd9a0" />
 
       {/* mesa, folha e o traço */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.02, 0]}>
@@ -405,7 +405,7 @@ export const Caneta3D: React.FC<{ cues: Record<string, number>; modo?: string }>
             </mesh>
             {furoBrilho > 0.01 && (
               <mesh position={[0, TUBE_Y1 + 0.07, 0]} rotation={[Math.PI / 2, 0, 0]}>
-                <torusGeometry args={[0.09 + 0.05 * Math.sin(t * 8), 0.012, 8, 40]} />
+                <torusGeometry args={[0.12 + 0.06 * Math.sin(t * 8), 0.02, 8, 40]} />
                 <meshBasicMaterial color="#ffd27a" transparent opacity={furoBrilho} blending={THREE.AdditiveBlending} depthWrite={false} />
               </mesh>
             )}
@@ -470,7 +470,7 @@ export const Caneta3D: React.FC<{ cues: Record<string, number>; modo?: string }>
                 return (
                   <mesh key={`b${i}`} position={[b.dx, y, -0.02]}>
                     <sphereGeometry args={[b.s * (0.6 + 0.4 * k), 10, 10]} />
-                    <meshStandardMaterial color="#f7f2e8" transparent opacity={0.8 * ar * (1 - k * 0.5)} roughness={0.1} />
+                    <meshStandardMaterial color="#f7f2e8" emissive="#ffe2b0" emissiveIntensity={0.6} transparent opacity={0.9 * ar * (1 - k * 0.4)} roughness={0.1} />
                   </mesh>
                 );
               })}
