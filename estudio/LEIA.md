@@ -31,7 +31,8 @@ Cada etapa grava o que terminou no banco; se a rodada cair no meio, a do dia seg
 1. **Nunca começar do zero:** antes de cada etapa, veja o que ficou da rodada anterior e continue dali
    (roteiros e revisões já estão no banco; cenas em andamento ficam no ramo `cena/<chave>` do repositório).
 2. **Mais tentativas, sem baixar a régua:** cada papel tenta até 5 vezes resolver um problema dentro do próprio trabalho
-   (corrigir o roteiro recusado pelo banco, refazer a parte da cena que reprovou). A qualidade nunca é rebaixada para passar.
+   (corrigir o roteiro recusado pelo banco). O Cenógrafo é exceção: continua até a cena passar, parando só se travar
+   (3 tentativas sem consertar nada) ou após 2 horas (ver `estudio/cenografo.md`). A qualidade nunca é rebaixada para passar.
 3. **Problema fora do seu papel** (falha no kit, no robô, numa função do banco, permissão, ferramenta fora do ar):
    não contorne nem mexa no que não é seu. Abra um pedido de correção e siga com o resto da rodada:
    - `insert into system_alerts (check_key, severity, message) values ('estudio:<papel>:<id>', 'atencao', '<o que falhou, onde (arquivo/função), o erro exato e a correção sugerida>') on conflict do nothing;`
@@ -39,8 +40,8 @@ Cada etapa grava o que terminou no banco; se a rodada cair no meio, a do dia seg
      `select id from priorities where status in ('aberta','fazendo') and notes like '%[chave: estudio:<papel>:<id>]%';`
      Se não existir: `insert into priorities (title, area, g, u, t, status, source, notes) values ('Estúdio: corrigir <resumo curto, até 80 letras>', 'Processos', 4, 4, 3, 'aberta', 'robo', '<dd/mm> <papel>: <detalhe e correção sugerida> [chave: estudio:<papel>:<id>]');`
      Nunca crie tarefa copiando a mensagem inteira do alerta no título ("Falha do robô: ...").
-   - Trabalho que só ainda não terminou (ex.: cena que não passou na régua em 5 rodadas e continua amanhã) NÃO é falha:
-     registre em "pendente" no agent_runs e siga amanhã; abra alerta só se a mesma pendência passar de 3 dias.
+   - Trabalho que só ainda não terminou (ex.: cena que parou pelo limite de 2 horas e continua amanhã) NÃO é falha:
+     registre em "pendente" no agent_runs e siga amanhã. Cena que TRAVOU vira alerta na hora (ver cenografo.md).
    - Na rodada seguinte, se o alerta estiver resolvido (`resolved_at` preenchido), tente de novo; se não, continue esperando sem repetir o pedido.
 4. **Registre o que ficou pendente** no `summary` do agent_runs de cada papel (`"pendente": "<o quê>"`), para a próxima rodada saber.
 

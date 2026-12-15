@@ -48,15 +48,17 @@ sob medida, com os movimentos disparados pelas palavras da fala. Você mesmo apr
      (y até ~760 px) fica livre de peças, molas, pinos e objetos; a câmera enquadra o objeto do meio para baixo ou afasta,
      como na air fryer. Título por cima de peça reprova a cena.
    Se precisar ver de perto, abra os quadros um a um.
-5. Reprovou? Corrija só o que reprovou e confira de novo, até 5 rodadas nesta execução. Depois de CADA rodada reprovada,
-   guarde o código num ramo separado (nunca no main): `git checkout -B cena/<chave> && git add <seus arquivos> && git commit -m "Cena <chave> em andamento (rodada N): <motivo>" && git -c push.negotiate=true push -f origin cena/<chave>`.
+5. Reprovou? Corrija só o que reprovou e confira de novo. **Continue até a cena passar na régua, na mesma rodada**
+   (PTK, 15/12): não deixe para o dia seguinte. Depois de CADA tentativa reprovada, guarde o código num ramo separado
+   (nunca no main): `git checkout -B cena/<chave> && git add <seus arquivos> && git commit -m "Cena <chave> em andamento (rodada N): <motivo>" && git -c push.negotiate=true push -f origin cena/<chave>`.
    Se a falha for do kit, do robô ou de outra coisa fora dos seus arquivos, siga a regra de autocorreção do `estudio/LEIA.md`
    (pedido de correção), em vez de contornar.
-   Na 5ª reprovação NÃO publique a cena. Registre no agent_runs `{"reel":<id>,"cena":"<chave>","rodadas":5,"publicada":false,"pendente":"<motivo>"}`;
-   a próxima rodada continua do ramo. Isso é trabalho em andamento, não falha: NÃO abra alerta nem tarefa no primeiro dia.
-   Só se a mesma cena seguir sem passar há mais de 3 dias (`select min(started_at) from agent_runs where agent='cenografo' and summary->>'cena'='<chave>' and summary->>'publicada'='false'`):
-   `insert into system_alerts (check_key, severity, message) values ('cena:<id>', 'atencao', 'Cenógrafo: a cena de "<título>" (Reels #<id>) não passou na régua em 3 dias; o que ainda reprova: <motivo>') on conflict do nothing;`
-   Quando a cena passar e for publicada, feche o alerta: `update system_alerts set resolved_at = now() where check_key = 'cena:<id>' and resolved_at is null;`
+   Só pare antes de passar em dois casos:
+   - **Travou:** 3 tentativas seguidas sem consertar nenhum dos defeitos apontados pela régua. Abra o alerta:
+     `insert into system_alerts (check_key, severity, message) values ('cena:<id>', 'atencao', 'Cenógrafo travou na cena de "<título>" (Reels #<id>) depois de N tentativas; o que ainda reprova: <motivo>') on conflict do nothing;`
+   - **Tempo:** 2 horas de trabalho na cena nesta rodada (protege o uso do plano). Sem alerta: a próxima rodada continua do ramo.
+   Nos dois casos NÃO publique a cena e registre no agent_runs `{"reel":<id>,"cena":"<chave>","tentativas":N,"publicada":false,"parou":"travou|tempo","pendente":"<motivo>"}`.
+   Quando a cena passar e for publicada, feche o alerta, se houver: `update system_alerts set resolved_at = now() where check_key = 'cena:<id>' and resolved_at is null;`
 
 ## Aprovado: publicar
 1. A partir do main atualizado (`git fetch --depth 20 origin main && git checkout -B publicar FETCH_HEAD`), traga só os seus arquivos
