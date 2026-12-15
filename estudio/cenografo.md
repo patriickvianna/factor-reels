@@ -52,9 +52,11 @@ sob medida, com os movimentos disparados pelas palavras da fala. Você mesmo apr
    guarde o código num ramo separado (nunca no main): `git checkout -B cena/<chave> && git add <seus arquivos> && git commit -m "Cena <chave> em andamento (rodada N): <motivo>" && git -c push.negotiate=true push -f origin cena/<chave>`.
    Se a falha for do kit, do robô ou de outra coisa fora dos seus arquivos, siga a regra de autocorreção do `estudio/LEIA.md`
    (pedido de correção), em vez de contornar.
-   Na 5ª reprovação NÃO publique a cena:
-   `insert into system_alerts (check_key, severity, message) values ('cena:<id>', 'atencao', 'Cenógrafo: a cena de "<título>" (Reels #<id>) ainda não chegou no padrão da air fryer depois de 5 rodadas; continua amanhã do ramo cena/<chave>: <motivo>') on conflict do nothing;`
-   e registre no agent_runs `{"reel":<id>,"cena":"<chave>","rodadas":5,"publicada":false,"pendente":"<motivo>"}`. A próxima rodada continua do ramo.
+   Na 5ª reprovação NÃO publique a cena. Registre no agent_runs `{"reel":<id>,"cena":"<chave>","rodadas":5,"publicada":false,"pendente":"<motivo>"}`;
+   a próxima rodada continua do ramo. Isso é trabalho em andamento, não falha: NÃO abra alerta nem tarefa no primeiro dia.
+   Só se a mesma cena seguir sem passar há mais de 3 dias (`select min(started_at) from agent_runs where agent='cenografo' and summary->>'cena'='<chave>' and summary->>'publicada'='false'`):
+   `insert into system_alerts (check_key, severity, message) values ('cena:<id>', 'atencao', 'Cenógrafo: a cena de "<título>" (Reels #<id>) não passou na régua em 3 dias; o que ainda reprova: <motivo>') on conflict do nothing;`
+   Quando a cena passar e for publicada, feche o alerta: `update system_alerts set resolved_at = now() where check_key = 'cena:<id>' and resolved_at is null;`
 
 ## Aprovado: publicar
 1. A partir do main atualizado (`git fetch --depth 20 origin main && git checkout -B publicar FETCH_HEAD`), traga só os seus arquivos

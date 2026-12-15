@@ -35,7 +35,12 @@ Cada etapa grava o que terminou no banco; se a rodada cair no meio, a do dia seg
 3. **Problema fora do seu papel** (falha no kit, no robô, numa função do banco, permissão, ferramenta fora do ar):
    não contorne nem mexa no que não é seu. Abra um pedido de correção e siga com o resto da rodada:
    - `insert into system_alerts (check_key, severity, message) values ('estudio:<papel>:<id>', 'atencao', '<o que falhou, onde (arquivo/função), o erro exato e a correção sugerida>') on conflict do nothing;`
-   - `insert into priorities (title, area, g, u, t, status, source, notes) values ('Estúdio: corrigir <resumo curto>', 'Processos', 4, 4, 3, 'aberta', 'robo', '<dd/mm> <papel>: <detalhe e correção sugerida>');` (confira antes se já não existe uma igual aberta)
+   - UMA tarefa só no GUT por problema (o sino mostra alerta e tarefa; repetidos viram ruído). Antes, confira:
+     `select id from priorities where status in ('aberta','fazendo') and notes like '%[chave: estudio:<papel>:<id>]%';`
+     Se não existir: `insert into priorities (title, area, g, u, t, status, source, notes) values ('Estúdio: corrigir <resumo curto, até 80 letras>', 'Processos', 4, 4, 3, 'aberta', 'robo', '<dd/mm> <papel>: <detalhe e correção sugerida> [chave: estudio:<papel>:<id>]');`
+     Nunca crie tarefa copiando a mensagem inteira do alerta no título ("Falha do robô: ...").
+   - Trabalho que só ainda não terminou (ex.: cena que não passou na régua em 5 rodadas e continua amanhã) NÃO é falha:
+     registre em "pendente" no agent_runs e siga amanhã; abra alerta só se a mesma pendência passar de 3 dias.
    - Na rodada seguinte, se o alerta estiver resolvido (`resolved_at` preenchido), tente de novo; se não, continue esperando sem repetir o pedido.
 4. **Registre o que ficou pendente** no `summary` do agent_runs de cada papel (`"pendente": "<o quê>"`), para a próxima rodada saber.
 
