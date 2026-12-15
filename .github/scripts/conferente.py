@@ -92,7 +92,11 @@ def montar_prompt(lote: dict) -> str:
     cats = "\n".join(f"- {c['key']}: {c['label']}" for c in lote["categorias"])
     novos = "\n".join(linha(p) for p in lote["novos"])
     fila = "\n".join(linha(p) for p in lote["na_fila"])
+    licoes = "\n".join(f"- {a['regra']}" for a in (lote.get("aprendizados") or []))
     return f"""Você confere os produtos que um site brasileiro de ofertas acabou de encontrar nas lojas (Shopee, Mercado Livre e outras).
+
+LIÇÕES DE ERROS ANTERIORES (siga todas):
+{licoes or "(nenhuma)"}
 
 CATEGORIAS QUE JÁ EXISTEM (chave: nome):
 {cats}
@@ -157,7 +161,7 @@ def acervo(key: str, rodadas: int = 6) -> None:
         if not itens:
             print("acervo: nada mais para recategorizar")
             return
-        fake = {"categorias": lote["categorias"], "na_fila": [],
+        fake = {"categorias": lote["categorias"], "na_fila": [], "aprendizados": lote.get("aprendizados") or [],
                 "novos": [{"id": i + 1, **p} for i, p in enumerate(itens)]}
         prompt = montar_prompt(fake).split("TAREFA 2")[0] + (
             'Responda SÓ com JSON: {"categorias": [{"id": <id>, "categoria": "<chave existente ou null>", "nova": "<nome da nova ou null>"}]}'

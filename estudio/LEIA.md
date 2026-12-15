@@ -17,6 +17,11 @@ Cada etapa grava o que terminou no banco; se a rodada cair no meio, a do dia seg
   diferença, siga o mapa e abra o alerta 'processo:<papel>' pedindo a correção do manual.
 - Grave no summary do agent_runs de cada papel: "processo_versao" e "padrao_versao" lidos.
 
+## Passo 0c (sempre): as lições aprendidas (ALTO APRENDIZADO, PTK 15/12)
+Antes de cada papel trabalhar: `select public.aprendizados_get('<papel>');` (roteirista, revisor, cenografo ou analista; já vêm junto as
+lições 'geral'). Cada lição tem a REGRA para não repetir um erro que já aconteceu: siga todas. As de maior "vezes" são as que mais
+se repetiram: atenção redobrada nelas. Grave no summary do agent_runs: "licoes_lidas": N.
+
 ## Etapas
 1. **Analista** (só às segundas-feiras, horário de Brasília): siga `estudio/analista.md`. O relatório da semana NÃO vai no fim
    desta rodada: o bot do Telegram manda ao PTK toda segunda às 8h02, lendo o registro `analista-semanal` em agent_runs.
@@ -44,6 +49,14 @@ Cada etapa grava o que terminou no banco; se a rodada cair no meio, a do dia seg
      registre em "pendente" no agent_runs e siga amanhã. Cena que TRAVOU vira alerta na hora (ver cenografo.md).
    - Na rodada seguinte, se o alerta estiver resolvido (`resolved_at` preenchido), tente de novo; se não, continue esperando sem repetir o pedido.
 4. **Registre o que ficou pendente** no `summary` do agent_runs de cada papel (`"pendente": "<o quê>"`), para a próxima rodada saber.
+5. **Aprenda com cada correção (ALTO APRENDIZADO):** sempre que algo seu sair errado e for corrigido — o banco recusou o roteiro,
+   o Revisor devolveu, a régua reprovou e você consertou, um alerta seu foi resolvido, o PTK corrigiu algo — registre a lição:
+   `select public.aprendizado_registrar('<papel>', '<quando acontece, curto>', '<o que deu errado>', '<o que foi feito>', '<REGRA para não repetir, direta>', '<origem: alerta/GUT/PTK>');`
+   - Use a MESMA "situação" quando for o mesmo tipo de erro: a função soma "vezes" em vez de criar outra.
+   - O **Revisor** registra a lição para o papel de quem errou (ex.: 'roteirista') toda vez que devolver um texto por um motivo
+     que pode se repetir; assim o Roteirista para de cometer o mesmo erro.
+   - Lição é regra para o futuro, não relato: escreva o que fazer, não só o que aconteceu.
+   - Alerta que chega como "REINCIDENTE" quer dizer que a correção anterior não segurou: corrija a causa e atualize a lição.
 
 ## Ambiente
 - Supabase: execute_sql no projeto fojvvrtctfowdhdgmske.
