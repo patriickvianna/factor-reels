@@ -29,13 +29,41 @@ def log(ok: bool, texto: str) -> None:
         print("log falhou:", e, file=sys.stderr)
 
 
+def modelos_disponiveis(key: str) -> list[str]:
+    """Os nomes dos modelos mudam com o tempo: pergunta ao Gemini quais 'flash' de texto existem hoje (mais novo primeiro)."""
+    try:
+        url = f"https://generativelanguage.googleapis.com/v1beta/models?pageSize=200&key={key}"
+        with urllib.request.urlopen(url, timeout=30) as r:
+            lista = json.loads(r.read()).get("models", [])
+    except Exception as e:
+        print("lista de modelos falhou:", e, file=sys.stderr)
+        return MODELOS
+    bons = []
+    for m in lista:
+        nome = m.get("name", "").removeprefix("models/")
+        if "generateContent" not in m.get("supportedGenerationMethods", []):
+            continue
+        if "flash" not in nome or any(x in nome for x in ("tts", "image", "live", "audio", "embedding", "thinking", "exp")):
+            continue
+        bons.append(nome)
+
+    def ordem(n: str):
+        import re
+        v = re.search(r"gemini-(\d+(?:\.\d+)?)", n)
+        return (-(float(v.group(1)) if v else 0), "lite" in n, "preview" in n, n)
+
+    bons.sort(key=ordem)
+    print("modelos flash disponíveis:", bons[:6])
+    return bons[:4] or MODELOS
+
+
 def gemini(prompt: str, key: str) -> tuple[dict, str]:
     corpo = json.dumps({
         "contents": [{"role": "user", "parts": [{"text": prompt}]}],
         "generationConfig": {"temperature": 0.1, "responseMimeType": "application/json"},
     }).encode()
     ultimo = ""
-    for modelo in MODELOS:
+    for modelo in modelos_disponiveis(key):
         for tentativa in range(3):
             url = f"https://generativelanguage.googleapis.com/v1beta/models/{modelo}:generateContent?key={key}"
             req = urllib.request.Request(url, data=corpo, headers={"Content-Type": "application/json"})
@@ -45,7 +73,8 @@ def gemini(prompt: str, key: str) -> tuple[dict, str]:
                 texto = data["candidates"][0]["content"]["parts"][0]["text"]
                 return json.loads(texto), modelo
             except urllib.error.HTTPError as e:
-                ultimo = f"{modelo} HTTP {e.code}"
+                ultimo = f"{modelo} HTTP {e.code}: {e.read()[:300]!r}"
+                print(ultimo, file=sys.stderr)
                 if e.code in (404, 400):
                     break  # modelo indisponível: tenta o próximo
                 time.sleep(20 * (tentativa + 1))  # 429/5xx: espera e tenta de novo
