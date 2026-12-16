@@ -23,7 +23,8 @@ def vendidos(n):
 def ranking(r):
     if not r: return ""
     r = int(r)
-    return "o mais vendido da categoria" if r == 1 else (f"{r}º mais vendido da categoria" if r <= 10 else "")
+    # sem "3º"/"8º": o número grande do card é a ordem da lista e não pode brigar com o ranking da loja
+    return "o mais vendido da categoria" if r == 1 else ("entre os 3 mais vendidos" if r <= 3 else ("entre os 10 mais vendidos" if r <= 10 else ""))
 
 def nota(n):
     return f"★ {float(n):.1f}".replace(".", ",") if n else ""
@@ -180,7 +181,7 @@ def c_produto(p, it, i, cont):
 <span style="position:absolute;right:60px;top:250px;width:250px;font-family:Caveat,cursive;font-size:52px;line-height:1.05;transform:rotate(5deg)">{E(mao)}</span>
 <svg style="position:absolute;right:270px;top:520px" width="110" height="90" viewBox="0 0 110 90"><path d="M100 10 C 70 20, 40 40, 14 76 M14 76 L 16 58 M14 76 L 32 72" fill="none" stroke="#1D1D1B" stroke-width="4" stroke-linecap="round"/></svg>
 <div style="position:absolute;left:72px;right:72px;bottom:80px;display:flex;flex-direction:column;gap:22px">
-<span style="font-size:30px;font-weight:800">nº {i}{(' · ' + E(rk)) if rk else ''}</span>
+<span style="font-size:30px;font-weight:800">{E(rk) if rk else f'achado nº {i}'}</span>
 <h2 style="margin:0;font-weight:800;font-size:80px;line-height:1;letter-spacing:-1px">{E(it['nome'])} <span style="background:#FFE45C;padding:0 10px;border-radius:8px">{E(it.get('nome_destaque',''))}</span></h2>
 <p style="margin:0;font-size:36px;font-weight:500;line-height:1.35">{E(it['beneficio'])}</p>
 <span style="align-self:flex-start;font-size:26px;font-weight:800;border:3px solid #1D1D1B;border-radius:10px;padding:6px 16px">{E(it['loja'])}</span></div></div>"""
