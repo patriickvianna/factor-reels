@@ -2,8 +2,9 @@
 // A chave é a mesma da tabela reel_cenas no Supabase.
 import { airfryer } from "./airfryer";
 import { caneta } from "./caneta";
+import { caneta_clique } from "./caneta_clique";
 import { fechadura } from "./fechadura";
 import type { TemaCinema } from "./tipo";
 
-export const TEMAS: Record<string, TemaCinema> = { airfryer, caneta, fechadura };
+export const TEMAS: Record<string, TemaCinema> = { airfryer, caneta, caneta_clique, fechadura };
 export type { TemaCinema };
