@@ -10,8 +10,11 @@ e também chega em reel_agent_context().padrao. Ele vale sobre qualquer texto de
 e siga as decisões do PTK, o roteiro v2, a edição cinema, o checklist e o json_do_roteiro. O banco recusa roteiro fora do padrão.
 
 METAS (decisão do PTK, 04/12): 1 POST DE FEED POR DIA e 1 REELS POR DIA, alternando por dia "EXP:" (explicativo "como funciona":
-corpo humano, construções, animais, objetos de casa) e "CUR:" (curiosidade do dia a dia / como é feito). O Reels sai às 19h30;
-o feed no slot 'almoco'.
+corpo humano, construções, animais, objetos de casa) e "CUR:" (curiosidade do dia a dia / como é feito). O Reels sai às 21h,
+UM POR DIA, em sequência: a data de cada Reels novo é o PRIMEIRO dia, a partir de amanhã, que ainda não tem Reels agendado
+(PTK, 16/12): select min(d)::date from generate_series(current_date + 1, current_date + 30, interval '1 day') d
+where not exists (select 1 from reels r where r.status not in ('descartado','pulado') and (r.plan_at at time zone 'America/Sao_Paulo')::date = d::date);
+O feed no slot 'almoco'.
 
 MARCA: voz de amiga que explica rápido; concreta (número, data, nome); fala com "você". Assuntos que agradam a todos. NUNCA:
 esporte, aposta, política, governo, fofoca, tragédia, crime, doença ou morte; termos bloqueados (adulto, armas, fumo/vape, álcool,
