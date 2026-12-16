@@ -131,34 +131,34 @@ function shots(cue: (k: string) => number): Shot[] {
   const he = hookEnd(cue);
   const list: Shot[] = [
     // gancho: macro na ponta escrevendo, já em corte, puxando para trás
-    { at: 0, a: C(1.3, 0.85, 2.4, 0.15, 0.0), b: C(1.15, 0.8, 4.0, 0.3, 0.0), dur: 2.4 },
+    { at: 0, a: C(0.35, 0.55, 2.6, 0.45, 0.0), b: C(0.25, 0.5, 4.2, 0.7, 0.0), dur: 2.4 },
     // a caneta inteira na folha
-    { at: he, a: C(0.55, 0.3, 13.0, HALF, 0.75), b: C(0.42, 0.3, 12.2, HALF, 0.75) },
-    { at: he + 1.4, a: C(-0.35, 0.34, 12.0, HALF, 0.7), b: C(-0.22, 0.32, 11.2, HALF, 0.7) },
-    { at: cue("corte") - 0.08, a: C(0.2, 0.2, 12.0, HALF, 0.7), b: C(0.08, 0.2, 11.2, HALF, 0.7) },
+    { at: he, a: C(0.55, 0.3, 17.0, HALF, 1.3), b: C(0.42, 0.3, 16.2, HALF, 1.3) },
+    { at: he + 1.4, a: C(-0.35, 0.34, 16.5, HALF, 1.25), b: C(-0.22, 0.32, 15.7, HALF, 1.25) },
+    { at: cue("corte") - 0.08, a: C(0.2, 0.2, 16.5, HALF, 1.25), b: C(0.08, 0.2, 15.7, HALF, 1.25) },
     // carga com tinta grossa
-    { at: cue("tubo_tinta") - 0.08, a: C(0.12, 0.16, 5.4, 2.4, 0.75), b: C(-0.05, 0.16, 4.8, 2.2, 0.7) },
+    { at: cue("tubo_tinta") - 0.08, a: C(0.12, 0.16, 5.4, 2.4, 0.5), b: C(-0.05, 0.16, 4.8, 2.2, 0.45) },
     // a tinta desce pelo tubo
-    { at: cue("tinta_desce") - 0.08, a: C(-0.2, 0.22, 6.6, 3.0, 0.9), b: C(-0.05, 0.2, 5.6, 1.6, 0.75) },
+    { at: cue("tinta_desce") - 0.08, a: C(-0.2, 0.22, 6.6, 3.0, 0.6), b: C(-0.05, 0.2, 5.6, 1.6, 0.5) },
     // a bolinha
-    { at: cue("esfera_aparece") - 0.08, a: C(1.35, 0.85, 1.9, 0.1, 0.0), b: C(1.2, 0.82, 1.5, 0.1, 0.0) },
+    { at: cue("esfera_aparece") - 0.08, a: C(0.3, 0.5, 2.6, 0.3, 0.0), b: C(0.2, 0.48, 2.3, 0.28, 0.0) },
     // gira e molha as costas
-    { at: cue("esfera_gira") - 0.08, a: C(1.05, 0.9, 1.7, 0.1, 0.0), b: C(1.2, 0.86, 1.45, 0.1, 0.0) },
+    { at: cue("esfera_gira") - 0.08, a: C(-0.2, 0.55, 2.5, 0.3, 0.0), b: C(-0.05, 0.5, 2.25, 0.28, 0.0) },
     // o traço no papel
     { at: cue("tinta_papel") - 0.08, a: C(0.5, 0.55, 8.0, 0.8, 1.0), b: C(0.35, 0.5, 7.2, 0.8, 0.9) },
     // tampa a ponta
-    { at: cue("esfera_veda") - 0.08, a: C(1.5, 0.8, 1.8, 0.1, 0.0), b: C(1.38, 0.84, 1.55, 0.1, 0.0) },
+    { at: cue("esfera_veda") - 0.08, a: C(0.4, 0.45, 2.5, 0.3, 0.0), b: C(0.28, 0.48, 2.25, 0.28, 0.0) },
     // o furinho no topo da carga
-    { at: cue("furo_ar") - 0.08, a: C(0.05, 0.3, 2.7, TUBE_Y1 - 0.25, 0.3), b: C(-0.08, 0.28, 2.3, TUBE_Y1 - 0.25, 0.28) },
-    { at: cue("furo_ar") + 2.6, a: C(-0.3, 0.2, 8.0, 3.6, 0.95), b: C(-0.2, 0.2, 7.2, 3.4, 0.9) },
+    { at: cue("furo_ar") - 0.08, a: C(0.05, 1.15, 3.6, TUBE_Y1 - 0.1, 0.0), b: C(-0.08, 1.1, 3.2, TUBE_Y1 - 0.1, 0.0) },
+    { at: cue("furo_ar") + 2.6, a: C(-0.3, 0.2, 8.0, 3.6, 0.65), b: C(-0.2, 0.2, 7.2, 3.4, 0.6) },
     // de cabeça pra baixo: caneta inteira girando
-    { at: cue("caneta_vira") - 0.08, a: C(0.3, 0.2, 14.0, HALF, 1.0), b: C(0.15, 0.2, 13.2, HALF, 1.0) },
-    { at: cue("caneta_vira") + 2.0, a: C(-0.2, 0.16, 6.4, 1.0, 0.75), b: C(-0.08, 0.16, 5.8, 1.0, 0.7) },
+    { at: cue("caneta_vira") - 0.08, a: C(0.3, 0.2, 12.5, HALF, 0.8), b: C(0.15, 0.2, 11.8, HALF, 0.8) },
+    { at: cue("caneta_vira") + 2.0, a: C(-0.2, 0.16, 6.4, 1.0, 0.5), b: C(-0.08, 0.16, 5.8, 1.0, 0.45) },
     // a bolinha gira seca
     { at: cue("falha") - 0.08, a: C(0.25, 0.12, 3.4, 0.6, 0.12), b: C(0.12, 0.12, 3.0, 0.6, 0.1) },
     // fim: plano aberto, caneta pequena no meio-baixo da tela (as cartelas ficam em cima)
-    { at: cue("parte2") - 0.05, a: C(0.45, 0.3, 17.5, HALF, 2.3), b: C(0.3, 0.3, 17.0, HALF, 2.3), dur: 3.2 },
-    { at: cue("end") - 0.05, a: C(0.1, 0.3, 17.0, HALF, 2.3), b: C(0.4, 0.3, 17.0, HALF, 2.3), dur: 5 },
+    { at: cue("parte2") - 0.05, a: C(0.45, 0.3, 11.0, 4.2, 1.9), b: C(0.3, 0.3, 10.2, 4.4, 1.9), dur: 3.2 },
+    { at: cue("end") - 0.05, a: C(0.1, 0.3, 12.0, HALF, 2.0), b: C(0.4, 0.3, 12.0, HALF, 2.0), dur: 5 },
   ];
   return list.filter((s) => s.at < 900).sort((x, y) => x.at - y.at);
 }
@@ -193,13 +193,25 @@ function camera(t: number, cue: (k: string) => number): Cam {
   return c;
 }
 
-const CameraRig: React.FC<{ cam: Cam; alvo: THREE.Vector3 }> = ({ cam, alvo }) => {
-  const { camera: cm } = useThree();
+const CameraRig: React.FC<{ cam: Cam; alvo: THREE.Vector3; baixo: number; eixoDir: THREE.Vector3 }> = ({ cam, alvo, baixo, eixoDir }) => {
+  const { camera: cm, size } = useThree();
   const x = alvo.x + Math.sin(cam.az) * Math.cos(cam.el) * cam.dist;
   const z = alvo.z + Math.cos(cam.az) * Math.cos(cam.el) * cam.dist;
   const y = alvo.y + Math.sin(cam.el) * cam.dist;
   cm.position.set(x, Math.max(0.15, y), z);
   cm.lookAt(alvo.x, alvo.y, alvo.z);
+  // planos de perto: gira a câmera no próprio eixo para a caneta ficar quase deitada na tela (corpo longe dos títulos)
+  const perto = clamp01((4.2 - cam.dist) / 0.8);
+  if (perto > 0) {
+    const v = eixoDir.clone().applyQuaternion(cm.quaternion.clone().invert());
+    if (v.x < 0) v.multiplyScalar(-1);
+    const a = Math.atan2(v.y, v.x);
+    cm.rotateZ((a - 0.02) * perto);
+  }
+  // empurra a imagem para baixo (px): o terço de cima fica livre para títulos e cartelas
+  const pc = cm as THREE.PerspectiveCamera;
+  if (baixo > 0.5) pc.setViewOffset(size.width, size.height, 0, -baixo * (size.height / 1920), size.width, size.height);
+  else pc.clearViewOffset();
   cm.updateProjectionMatrix();
   return null;
 };
@@ -293,6 +305,8 @@ export const Caneta3D: React.FC<{ cues: Record<string, number>; modo?: string }>
   }, []);
 
   const cam = camera(t, cue);
+  // até as cartelas do fim, a imagem desce 300 px (as cartelas já têm o próprio enquadramento)
+  const baixoPx = 300 * (1 - ramp(t, cue("parte2") - 0.05, 0.01));
   const alvo = eixo(centro, ang, cam.y).add(new THREE.Vector3(0, cam.up, 0));
   const ouro = new THREE.Color("#F1C46B");
   const verm = new THREE.Color("#E8573F");
@@ -304,7 +318,7 @@ export const Caneta3D: React.FC<{ cues: Record<string, number>; modo?: string }>
 
   return (
     <>
-      <CameraRig cam={cam} alvo={alvo} />
+      <CameraRig cam={cam} alvo={alvo} baixo={baixoPx} eixoDir={new THREE.Vector3(-Math.sin(ang), Math.cos(ang), 0)} />
       <color attach="background" args={["#211e1a"]} />
       <hemisphereLight args={["#f4efe6", "#2a2622", 0.9]} />
       <directionalLight position={[4, 8, 6]} intensity={1.7} color="#fff1dc" />
