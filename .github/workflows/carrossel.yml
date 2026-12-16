@@ -1,14 +1,25 @@
 # Estúdio de Design (GUT #311): monta um carrossel de ofertas (PNG 1080x1350) a partir de um pedido JSON.
-# Só por disparo manual por enquanto. Saída: branch estudio-fotos, pasta carrosseis/<id>/. Não publica nada.
+# Modo "auto" (16/12): pega a melhor categoria da fila, o Estrategista (Gemini) escreve e grava RASCUNHO na tabela carrosseis.
+# Modo "pedidos": monta pedidos JSON prontos (testes). Saída: branch estudio-fotos, pasta carrosseis/<id>/. Não publica nada.
 name: carrossel
 on:
   workflow_dispatch:
     inputs:
+      modo:
+        type: choice
+        options: [auto, pedidos]
+        default: auto
       pedidos:
-        description: "caminhos dos pedidos JSON, separados por vírgula"
-        required: true
+        description: "modo pedidos: caminhos dos pedidos JSON, separados por vírgula"
+        required: false
 permissions:
   contents: write
+  id-token: write
+concurrency:
+  group: carrossel
+  cancel-in-progress: false
+env:
+  FN_URL: https://fojvvrtctfowdhdgmske.supabase.co/functions/v1/reels-runner
 jobs:
   carrossel:
     runs-on: ubuntu-latest
@@ -22,7 +33,15 @@ jobs:
         run: |
           pip install -q "rembg[cpu]==2.0.59" pillow playwright
           python -m playwright install --with-deps chromium
-      - name: Montar
+      - name: Montar (auto)
+        if: inputs.modo == 'auto'
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          mkdir -p out
+          python estudio/carrossel/auto.py montar out
+      - name: Montar (pedidos)
+        if: inputs.modo == 'pedidos'
         env:
           PEDIDOS: ${{ inputs.pedidos }}
         run: |
@@ -38,6 +57,9 @@ jobs:
           git init -q pub && cd pub
           git remote add origin "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git"
           git fetch -q --depth 1 origin estudio-fotos && git checkout -q estudio-fotos || git checkout -q --orphan estudio-fotos
-          mkdir -p carrosseis && cp -r ../out/* carrosseis/
+          mkdir -p carrosseis && find ../out -mindepth 1 -maxdepth 1 -type d -exec cp -r {} carrosseis/ \;
           git add carrosseis && git -c user.name="factor-bot" -c user.email="bot@factor" commit -qm "carrosseis ${{ github.run_id }}" || exit 0
           git push -q origin estudio-fotos
+      - name: Gravar rascunho
+        if: inputs.modo == 'auto'
+        run: python estudio/carrossel/auto.py salvar out
