@@ -3,6 +3,11 @@
 Uma tarefa agendada só faz, em sequência: (segunda) Analista → Roteirista → Revisor → Cenógrafo.
 Cada etapa grava o que terminou no banco; se a rodada cair no meio, a do dia seguinte continua de onde parou.
 
+**Rodada extra das 14h41 (PTK, 16/12): só quando há prazo.** Uma segunda tarefa agendada roda às 14h41 e faz SÓ o Cenógrafo
+(e nada mais), e só se existir Reels aprovado sem vídeo que vai ao ar em menos de 36 h:
+`select id, title, plan_at from reels where status in ('fila','rascunho') and video_url is null and review_status = 'aprovado' and plan_at < now() + interval '36 hours' order by plan_at;`
+Sem nenhuma linha → responde "Rodada extra: nada com prazo." e termina na hora (para não gastar o uso do plano).
+
 ## Passo 0 (sempre)
 `select public.production_paused() as p, public.tool_gate('agentes', 1) as limite_ok, public.tool_gate('banco', 0) as banco_ok;`
 - p = true → "Produção pausada: nada feito." e termine (a não ser que a tarefa diga MODO TESTE).
