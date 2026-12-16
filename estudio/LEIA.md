@@ -21,6 +21,11 @@ Cada etapa grava o que terminou no banco; se a rodada cair no meio, a do dia seg
 Antes de cada papel trabalhar: `select public.aprendizados_get('<papel>');` (roteirista, revisor, cenografo ou analista; já vêm junto as
 lições 'geral'). Cada lição tem a REGRA para não repetir um erro que já aconteceu: siga todas. As de maior "vezes" são as que mais
 se repetiram: atenção redobrada nelas. Grave no summary do agent_runs: "licoes_lidas": N.
+- **Aprender com o que deu certo (PTK 16/12):** o Roteirista lê também `select public.melhores_posts(60, 3);` antes de escrever e
+  copia o padrão do post que mais performou: formato/tema, gancho, estrutura e estilo da legenda, hashtags, dia e horário
+  (as lições tipo "acerto" já trazem esse padrão resumido). Toda segunda, o Analista compara a semana com o recordista; se um post
+  novo o superar, registra o novo padrão com `aprendizado_registrar('roteirista', 'Escrever um Reels (padrão do post que mais performou)', '—', '<números do post>', '<o padrão a copiar>', 'métricas')`
+  e depois `update aprendizados set tipo = 'acerto' where papel = 'roteirista' and situacao = 'Escrever um Reels (padrão do post que mais performou)';`.
 
 ## Etapas
 1. **Analista** (só às segundas-feiras, horário de Brasília): siga `estudio/analista.md`. O relatório da semana NÃO vai no fim
