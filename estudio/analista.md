@@ -26,6 +26,10 @@ cotas grátis; cada formato só se repete por falta de cota do outro. Use a leit
 - with m as (select distinct on (media_id) * from media_metrics order by media_id, captured_at desc) select extract(isodow from published_at at time zone 'America/Sao_Paulo') dia, extract(hour from published_at at time zone 'America/Sao_Paulo') hora, kind, count(*) posts, round(avg(coalesce(interactions,0))) interacao_media, round(avg(coalesce(reach,0))) alcance_medio, round(avg(coalesce(avg_watch_ms,0))/1000.0,1) assistido_s from m where published_at > now()-interval '28 days' group by 1,2,3 order by 1,2;
 - select day, online_followers from account_metrics where network='instagram' and online_followers is not null order by day desc limit 7;
 - Cotas: voz por dia (10, reserva 5), render por dia.
+HORÁRIOS (PTK, 16/12): hoje Reels às 19h30, feed de conteúdo às 11h30, carrossel de ofertas às 21h30. Estude pelos números da
+semana (a 1ª consulta acima, por dia da semana e hora) qual horário dá mais alcance, tempo assistido, envios e salvamentos para
+cada formato. Proponha troca só com números (posts comparados e diferença); com menos de 3 posts no horário comparado, diga
+"dados insuficientes" e mantenha. A troca de horário é proposta: grave em calendario.horarios_propostos e espere o OK do PTK.
 Monte o calendário dos 7 próximos dias (Reels ou "sem Reels" e o horário). Com menos de 7 dias de métricas ou menos de 10 posts
 medidos, mantenha todos os dias com Reels e diga "dados insuficientes para cortar dias". Dia SEM Reels precisa ser AVISADO AO PTK
 ANTES, com o motivo de cada dia. É só proposta: registre em
