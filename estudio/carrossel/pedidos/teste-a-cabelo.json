@@ -1,0 +1,21 @@
+{
+  "id": "teste-a-cabelo",
+  "estilo": "A",
+  "secao": "Beleza",
+  "capa": {
+    "problema": "Seu cabelo não é rebelde.",
+    "destaque": "É dezembro.",
+    "etiqueta": "A solução, em cinco cards",
+    "promessa": "Os achados que seguram o frizz",
+    "promessa_destaque": "até a ceia."
+  },
+  "produtos": [
+    {"nome": "Óleo Extraordinário", "nome_destaque": "Elseve, kit com 2", "beneficio": "Anti-frizz e nutrição em 2 frascos de 100 ml.", "beneficio_curto": "anti-frizz, kit com 2 frascos", "nota": 5.0, "vendidos": 39876, "ranking": 1, "loja": "Shopee", "foto": "https://cf.shopee.com.br/file/br-11134207-820ly-mw64h30g6cchb9"},
+    {"nome": "Óleo Finalizador", "nome_destaque": "Elseve", "beneficio": "Anti-frizz e protetor térmico no mesmo frasco.", "beneficio_curto": "protege do calor do secador", "nota": 4.9, "vendidos": 30701, "ranking": 3, "loja": "Shopee", "foto": "https://cf.shopee.com.br/file/br-11134207-820m1-mvnjz2y8ei9s55"},
+    {"nome": "Máscara Ouro", "nome_destaque": "Marroquino", "beneficio": "Hidratação efeito teia e anti-frizz, pote de 500 g.", "beneficio_curto": "hidratação efeito teia", "nota": 4.9, "vendidos": 29806, "ranking": 2, "loja": "Shopee", "foto": "https://cf.shopee.com.br/file/sg-11134201-8259h-mvrwlketvcw589"},
+    {"nome": "Kit S.O.S Hidratação", "nome_destaque": "Salon Line", "beneficio": "Shampoo e condicionador de 1 litro com óleo de rícino.", "beneficio_curto": "shampoo + condicionador de 1 L", "nota": 4.9, "vendidos": 5333, "ranking": 9, "loja": "Shopee", "foto": "https://cf.shopee.com.br/file/br-11134207-820l9-mq80n6l4qkub32"},
+    {"nome": "Óleo Cresce", "nome_destaque": "e Acontece", "beneficio": "Óleo capilar de rícino e semente de uva, frasco de 7 ml.", "beneficio_curto": "rícino e semente de uva", "nota": 4.9, "vendidos": 5204, "ranking": 8, "loja": "Shopee", "foto": "https://cf.shopee.com.br/file/sg-11134201-822zh-mibq0gk00b2b02"}
+  ],
+  "resumo": {"titulo": "Pra hora da compra:", "destaque": "salva."},
+  "final": {"chamada": "Manda pra quem vai brigar com o cabelo", "chamada_destaque": "na ceia.", "sub": "Os 5 links estão no Telegram e nos stories."}
+}

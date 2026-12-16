@@ -1,0 +1,21 @@
+{
+  "id": "teste-c-cozinha",
+  "estilo": "C",
+  "secao": "Cozinha",
+  "capa": {
+    "problema": "Cozinha pequena? O problema é a bagunça",
+    "destaque": "bagunça",
+    "etiqueta": "Minha lista",
+    "promessa": "5 achados que liberam a bancada",
+    "nota_mao": "um por card, do mais vendido pro mais esperto"
+  },
+  "produtos": [
+    {"nome": "Potes de vidro", "nome_destaque": "tampa de bambu", "beneficio": "Herméticos: mantimento fresco e a despensa à vista.", "beneficio_curto": "mantimento fresco e à vista", "nota": 4.8, "vendidos": 9200, "ranking": 1, "loja": "Shopee", "foto": "https://cf.shopee.com.br/file/br-11134207-820ld-mso4uf7pu0p11c"},
+    {"nome": "Potes de tempero", "nome_destaque": "250 ml", "beneficio": "Vidro hermético com tampa de bambu, no mesmo padrão dos grandes.", "beneficio_curto": "temperos no mesmo padrão", "nota": 4.9, "vendidos": 3730, "ranking": 8, "loja": "Shopee", "foto": "https://cf.shopee.com.br/file/br-11134207-820mb-muhuonha8zk0f0"},
+    {"nome": "Kit 11 potes", "nome_destaque": "redondos", "beneficio": "11 potes de vidro herméticos com tampa de bambu.", "beneficio_curto": "11 potes de uma vez", "nota": 4.9, "vendidos": 1827, "ranking": 13, "loja": "Shopee", "foto": "https://cf.shopee.com.br/file/sg-11134201-8261r-mlg5xx4bedqg53"},
+    {"nome": "Porta-tempero", "nome_destaque": "giratório", "beneficio": "12 potes de vidro num suporte de inox que gira 360°.", "beneficio_curto": "12 temperos num suporte que gira", "nota": 4.9, "vendidos": 1736, "ranking": 3, "loja": "Shopee", "foto": "https://cf.shopee.com.br/file/br-11134207-820ls-mu0r4v7y1p8h3b"},
+    {"nome": "Escorredor", "nome_destaque": "suspenso", "beneficio": "Fica na parede, tem porta-talher e é dobrável.", "beneficio_curto": "libera a bancada", "nota": 4.8, "vendidos": 226, "ranking": 8, "loja": "Shopee", "foto": "https://cf.shopee.com.br/file/br-11134207-820m7-muvbztc106wwf8"}
+  ],
+  "resumo": {"titulo": "Lista da cozinha", "destaque": "arrumada"},
+  "final": {"nota_mao": "conhece alguém assim?", "chamada": "Manda pra quem guarda tudo em pote de sorvete.", "sub": "salva pra hora da compra"}
+}

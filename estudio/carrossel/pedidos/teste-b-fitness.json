@@ -1,0 +1,20 @@
+{
+  "id": "teste-b-fitness",
+  "estilo": "B",
+  "secao": "Esporte",
+  "capa": {
+    "problema": "Janeiro",
+    "tamanho_problema": 280,
+    "destaque": "vem aí. E o look?",
+    "etiqueta": "A solução tá aqui",
+    "promessa": "3 conjuntos fitness",
+    "promessa_destaque": "entre os mais vendidos"
+  },
+  "produtos": [
+    {"nome": "Regata + short", "nome_destaque": "com bolso", "beneficio_curto": "short com bolso e forro duplo", "nota": 4.7, "vendidos": 3351, "ranking": 3, "loja": "Shopee", "foto": "https://cf.shopee.com.br/file/br-11134207-820lo-mofq9phz0f7k72"},
+    {"nome": "Top frente única", "nome_destaque": "+ short", "beneficio_curto": "short modelador de cintura alta", "nota": 4.8, "vendidos": 3140, "ranking": 2, "loja": "Shopee", "foto": "https://cf.shopee.com.br/file/br-11134207-820lf-mtsdfy218r294f"},
+    {"nome": "Top + legging", "nome_destaque": "canelada", "beneficio_curto": "conjunto de top e calça legging", "nota": 4.8, "vendidos": 1190, "ranking": 10, "loja": "Shopee", "foto": "https://cf.shopee.com.br/file/br-11134207-7r98o-maya2wjyl11r79"}
+  ],
+  "resumo": {"titulo": "Monta o seu:", "destaque": "salva."},
+  "final": {"chamada": "Manda pro parceiro", "chamada_destaque": "de treino.", "sub": "Quem treina junto escolhe junto. Salva e passa pra frente."}
+}
