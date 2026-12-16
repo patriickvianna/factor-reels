@@ -1,5 +1,5 @@
 # Estúdio de Design (GUT #313): baixa fotos de produto de qualquer loja e recorta o fundo.
-# Entrada: lista "nome=url" separada por vírgula. Saída: artefato "fotos" com <nome>.png (recortada) e <nome>.jpg (original).
+# Entrada: lista "nome=url" separada por vírgula. Saída: branch "estudio-fotos", pasta fotos/, com <nome>.png (recortada) e <nome>.jpg (original).
 # Serve para os mockups e, depois, para o carrossel do feed. Custo zero (repo público, rembg local).
 name: fotos-produto
 on:
@@ -8,6 +8,8 @@ on:
       itens:
         description: "nome=url,nome=url"
         required: true
+permissions:
+  contents: write
 jobs:
   fotos:
     runs-on: ubuntu-latest
@@ -44,8 +46,11 @@ jobs:
               cut.save(f"out/{nome}.png")
               print("ok", nome, cut.size)
           PY
-      - uses: actions/upload-artifact@v4
-        with:
-          name: fotos
-          path: out/
-          retention-days: 2
+      - name: Guardar na branch estudio-fotos
+        run: |
+          git init -q pub && cd pub
+          git remote add origin "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git"
+          git fetch -q --depth 1 origin estudio-fotos && git checkout -q estudio-fotos || git checkout -q --orphan estudio-fotos
+          mkdir -p fotos && cp ../out/* fotos/
+          git add fotos && git -c user.name="factor-bot" -c user.email="bot@factor" commit -qm "fotos ${{ github.run_id }}" || exit 0
+          git push -q origin estudio-fotos
