@@ -56,8 +56,11 @@ Regras (manual de marketing aprovado pelo PTK):
 Aprendizados que já valem (não repetir erros, repetir acertos):
 {aprend}
 
+9. Legenda (Instagram e Facebook): 2 a 4 linhas curtas. A 1ª linha diz o problema com as palavras que a pessoa buscaria (a busca do Instagram lê a legenda). Termine com: "Arrasta pra ver e salva pra hora da compra." Não escreva "#publi" nem link: o robô põe sozinho.
+
 Responda só JSON neste formato:
 {{"tema": "...",
+  "legenda": "...",
   "capa": {{"problema": "...", "destaque": "...", "etiqueta": "até 4 palavras, ex.: A solução tá aqui", "promessa": "até 7 palavras", "promessa_destaque": "até 4 palavras ou vazio", "nota_mao": "frase curta escrita à mão (estilo C), até 8 palavras"}},
   "produtos": [{{"id": "...", "nome": "até 3 palavras", "nome_destaque": "até 3 palavras", "beneficio": "até 70 caracteres", "beneficio_curto": "até 32 caracteres"}}],
   "resumo": {{"titulo": "até 4 palavras", "destaque": "1 a 2 palavras"}},
@@ -91,11 +94,13 @@ def validar(res, lote):
               "final": {k: corta(res["final"].get(k), n) for k, n in [("chamada", 70), ("chamada_destaque", 30), ("sub", 80), ("nota_mao", 40)]}}
     for x in prods:
         p = por_id[x["id"]]
-        pedido["produtos"].append({"id": p["id"], "nome": corta(x.get("nome"), 30), "nome_destaque": corta(x.get("nome_destaque"), 30),
+        pedido["produtos"].append({"id": p["id"], "nome": corta(x.get("nome"), 24), "nome_destaque": corta(x.get("nome_destaque"), 22),
                                    "beneficio": corta(x.get("beneficio"), 80), "beneficio_curto": corta(x.get("beneficio_curto"), 36),
                                    "nota": p.get("rating"), "vendidos": p.get("sales_count"), "ranking": p.get("bestseller_rank"),
                                    "loja": p.get("loja") or "", "foto": p["image_url"]})
     pedido["tema"] = corta(res.get("tema"), 80)
+    leg = re.sub(r"(?i)#publi\S*|https?://\S+", "", str(res.get("legenda") or "")).strip()[:1500]
+    pedido["legenda"] = "#publi · links de afiliado\n\n" + leg + "\nOs links estão no Telegram (link na bio) e nos stories."
     return pedido
 
 
@@ -130,7 +135,7 @@ def montar(saida: Path):
         png.unlink(); imgs.append(f"{REPO_RAW}/{cid}/{jpg.name}")
     for it in pedido["produtos"]: it.pop("foto_local", None)
     meta = {"niche": lote["niche"], "estilo": lote["estilo"], "produto_ids": [p["id"] for p in pedido["produtos"]],
-            "pedido": pedido, "imagens": imgs, "modelo": modelo}
+            "pedido": pedido, "imagens": imgs, "legenda": pedido.get("legenda"), "modelo": modelo}
     (saida / "meta.json").write_text(json.dumps(meta, ensure_ascii=False), encoding="utf-8")
     import shutil; shutil.rmtree(pasta / "_fotos", ignore_errors=True)
     print("montado", cid, len(imgs), "cards")
