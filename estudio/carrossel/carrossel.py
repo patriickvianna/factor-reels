@@ -260,6 +260,6 @@ def preparar_fotos(pedido, pasta: Path):
 
 if __name__ == "__main__":
     pedido = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
-    saida = Path(sys.argv[2])
+    saida = Path(sys.argv[2]).resolve()
     preparar_fotos(pedido, saida / "_fotos")
     montar(pedido, saida)
