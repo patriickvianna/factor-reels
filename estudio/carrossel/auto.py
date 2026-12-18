@@ -16,7 +16,9 @@ import carrossel  # noqa: E402
 
 REPO_RAW = "https://raw.githubusercontent.com/patriickvianna/factor-reels/estudio-fotos/carrosseis"
 PROIBIDAS = ["descubra", "confira", "incrível", "imperdível", "nesse vídeo", "vamos lá", "não perca", "fique ligado",
-             "segredo revelado", "dica de ouro", "mergulhar", "potencializar", "em resumo", "vale ressaltar", "últimas unidades", "só hoje"]
+             "segredo revelado", "dica de ouro", "mergulhar", "potencializar", "em resumo", "vale ressaltar", "últimas unidades", "só hoje",
+             # PTK 18/12: a Factor não testa nem compra produtos (vale para toda a ferramenta)
+             "testei", "testamos", "comprei", "compramos"]
 
 ESTILO_TXT = {
     "A": "A · Revista (editorial elegante): 'destaque' continua a frase do problema em itálico; tom sofisticado.",
