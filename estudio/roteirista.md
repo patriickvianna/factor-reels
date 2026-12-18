@@ -36,7 +36,12 @@ travessão, sem "descubra", "confira", "incrível", "imperdível", "nesse vídeo
    tipos de produto da fila, SEM preço e SEM link. Prova só da página da loja no dia (nota, vendidos, mais vendido, prazo, campanha);
    achados, vale_a_pena, comparativo, campanha e calendario exigem fonte. NUNCA "testei", "usei", "comprei" (o banco recusa): use
    "comparei os mais vendidos", "pelas avaliações". Campanha/cupom só com página que prove validade (fonte de cupons: GUT #320).
-   Urgência só verdadeira. 1ª linha da legenda com "#publi · links de afiliado" quando citar produto. Carrossel: 3 a 7 slides {"kicker","headline","body"}, capa com gancho (headline ≤ 60),
+   Urgência só verdadeira. 1ª linha da legenda com "#publi · links de afiliado" quando citar produto.
+   PERSONAGENS (PTK 18/12, GUT #315; regras em c.personagens = agent_guidelines_get('personagens')): a Cléo é a garota-propaganda
+   da Factor, como a Lu do Magalu. Ponha a Cléo na maioria dos posts (capa ou último card) com o campo do slide
+   "personagem": {"nome":"Cléo","pose":"<pose da lista>","fala":"<até 12 palavras, sem emoji>"}; sábado ela comanda o post.
+   Léo e Thati entram em alguns posts para interagir (Léo pergunta, Cléo responde). Legenda em 1ª pessoa, na voz da Cléo.
+   Nunca dizem que testaram, usaram ou compraram; Helena fora; o 1º post de cada um é a apresentação como personagem virtual. Carrossel: 3 a 7 slides {"kicker","headline","body"}, capa com gancho (headline ≤ 60),
    1 ideia por slide (headline ≤ 70, body ≤ 220). Imagem: 1 slide (headline ≤ 70, body ≤ 160). Legenda: 1ª linha com palavras de
    busca, 1 a 3 parágrafos curtos, pedido de ENVIO concreto, depois curtir, salvar e seguir a @factorofertas e "ofertas do dia nos
    stories e no canal do Telegram (link na bio)"; até 1.200 caracteres (imagem 600); 3 a 5 hashtags. Grave:

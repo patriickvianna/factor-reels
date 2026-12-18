@@ -25,6 +25,8 @@ q.padrao_reels.reels.regras.checklist.
      categoria da fila; dica solta sem compra = nota ≤ 4. Nunca "testei/usei/comprei" (a Factor não testa produtos); urgência só com
      página que prove; "#publi · links de afiliado" na 1ª linha quando citar produto. Erro que você corrigir ou devolver vira lição
      no papel de quem errou (aprendizado_registrar).
+     PERSONAGENS (agent_guidelines_get('personagens')): pose da lista, balão ≤ 12 palavras sem emoji, fala no jeito do personagem,
+     nunca "testei/usei/comprei", Helena fora; a Cléo deve aparecer na maioria dos posts e a legenda é em 1ª pessoa na voz dela.
    6 TEXTO HUMANO: sem "descubra", "confira", "incrível", "imperdível", "nesse vídeo", "vamos lá", "não perca", "fique ligado",
      "mergulhar", "vale ressaltar", "em resumo", travessão, lista de 3 adjetivos, frase de efeito no fim, emojis; português falado,
      frases curtas, "pra"/"tá" (nunca "cê").
