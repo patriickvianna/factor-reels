@@ -29,8 +29,14 @@ travessão, sem "descubra", "confira", "incrível", "imperdível", "nesse vídeo
    public.content_update_draft(<id>, '<título|null>', '<slides json>'::jsonb, '<legenda>', '<hashtags>', '<fontes|null>'::jsonb).
    Se discordar, corrija o que for regra e explique: public.agent_message_add('roteirista','revisor','<reel|feed>','<id>','<texto>').
 3. FEED: select public.content_agent_context() as c; para c.hoje+1 e c.hoje+2, se o dia não tiver post (c.dias_cobertos), crie 1 no
-   slot 'almoco', alternando o formato pelo dia anterior (carrossel ↔ imagem). Pilares: guia, lista, alerta, calendario, cupom,
-   tendencia (estes 4 últimos só com fonte). Carrossel: 3 a 7 slides {"kicker","headline","body"}, capa com gancho (headline ≤ 60),
+   slot 'almoco', alternando o formato pelo dia anterior (carrossel ↔ imagem). FEED LIGADO A COMPRA (PTK 18/12, GUT #318): siga
+   c.regras_feed (= agent_guidelines_get('feed')). O pilar do dia está em c.pilar_do_dia (seg achados, ter erro_compra,
+   qua vale_a_pena, qui comparativo, sex campanha, sáb problema_solucao, dom calendario). Escolha uma categoria de
+   c.categorias_fila (as que têm mais produtos esperando), diga o tipo de pessoa e a necessidade de compra; pode citar produtos e
+   tipos de produto da fila, SEM preço e SEM link. Prova só da página da loja no dia (nota, vendidos, mais vendido, prazo, campanha);
+   achados, vale_a_pena, comparativo, campanha e calendario exigem fonte. NUNCA "testei", "usei", "comprei" (o banco recusa): use
+   "comparei os mais vendidos", "pelas avaliações". Campanha/cupom só com página que prove validade (fonte de cupons: GUT #320).
+   Urgência só verdadeira. 1ª linha da legenda com "#publi · links de afiliado" quando citar produto. Carrossel: 3 a 7 slides {"kicker","headline","body"}, capa com gancho (headline ≤ 60),
    1 ideia por slide (headline ≤ 70, body ≤ 220). Imagem: 1 slide (headline ≤ 70, body ≤ 160). Legenda: 1ª linha com palavras de
    busca, 1 a 3 parágrafos curtos, pedido de ENVIO concreto, depois curtir, salvar e seguir a @factorofertas e "ofertas do dia nos
    stories e no canal do Telegram (link na bio)"; até 1.200 caracteres (imagem 600); 3 a 5 hashtags. Grave:
@@ -63,5 +69,5 @@ travessão, sem "descubra", "confira", "incrível", "imperdível", "nesse vídeo
    se o banco recusar, leia o erro, corrija e grave de novo (até 5 vezes; depois disso, siga a regra de autocorreção do estudio/LEIA.md).
 6. insert into agent_runs (agent, finished_at, ok, summary) values ('roteirista', now(), true, '{"corrigidos":N,"feed_novos":N,"reels_novos":N,"pauta_usada":"<assunto|null>","padrao_versao":N}'::jsonb);
 
-Regras: nunca publique, agende ou aprove; nunca oferta no feed; não mande mensagens (só o recado do quadro); não mude configurações
+Regras: nunca publique, agende ou aprove; nunca preço ou link no feed; não mande mensagens (só o recado do quadro); não mude configurações
 nem o padrão. Escape aspas simples dobrando-as.

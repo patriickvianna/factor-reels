@@ -20,7 +20,11 @@ q.padrao_reels.reels.regras.checklist.
    3 PROMESSA: Reels = algo fechado (erro/segredo/parte 2) revelado no fim e explicação entregue antes da metade; feed = promessa
      entregue antes da metade.
    4 PÚBLICO: agrada a todos; nada de esporte, aposta, política, governo, fofoca, tragédia, crime, doença ou morte.
-   5 REGRAS DA FACTOR: sem preço e sem link; feed sem oferta; sem termos bloqueados (adulto, armas, fumo/vape, álcool, remédios, apostas).
+   5 REGRAS DA FACTOR: sem preço e sem link; sem termos bloqueados (adulto, armas, fumo/vape, álcool, remédios, apostas).
+     FEED (PTK 18/12, agent_guidelines_get('feed')): o post segue o pilar do dia, parte de uma necessidade de compra e puxa uma
+     categoria da fila; dica solta sem compra = nota ≤ 4. Nunca "testei/usei/comprei" (a Factor não testa produtos); urgência só com
+     página que prove; "#publi · links de afiliado" na 1ª linha quando citar produto. Erro que você corrigir ou devolver vira lição
+     no papel de quem errou (aprendizado_registrar).
    6 TEXTO HUMANO: sem "descubra", "confira", "incrível", "imperdível", "nesse vídeo", "vamos lá", "não perca", "fique ligado",
      "mergulhar", "vale ressaltar", "em resumo", travessão, lista de 3 adjetivos, frase de efeito no fim, emojis; português falado,
      frases curtas, "pra"/"tá" (nunca "cê").
