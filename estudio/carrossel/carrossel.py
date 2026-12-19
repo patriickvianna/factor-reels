@@ -193,7 +193,7 @@ def c_resumo(p, cont):
 <div style="display:flex;flex-direction:column;gap:4px"><span style="font-size:40px;font-weight:800;line-height:1">{E(it['nome'])}</span><span style="font-size:28px;font-weight:500">{E(it['beneficio_curto'])}</span></div></div>"""
                      for it in p["produtos"])
     r = p["resumo"]
-    titulo = r["titulo"] + (" " + r["destaque"] if r.get("destaque") else "")
+    titulo = r["titulo"] + (" " + r["destaque"] if r.get("destaque") and r["destaque"].lower() not in r["titulo"].lower() else "")
     return f"""<div class="card" style="{PAPEL}font-family:'Bricolage Grotesque',sans-serif;color:#1D1D1B">{c_topo(cont)}
 <div style="position:absolute;top:150px;left:72px;right:72px;display:flex;flex-direction:column;gap:8px">
 <span style="font-family:Caveat,cursive;font-size:60px;transform:rotate(-2deg);align-self:flex-start">salva essa lista</span>
@@ -212,6 +212,52 @@ def c_final(p, cont):
 <span style="font-size:40px;font-weight:800">Os links estão no Telegram e nos stories</span><span style="font-size:32px;font-weight:500">@factorofertas · {E(f['sub'])}</span></div>
 <span style="font-size:24px;font-weight:500">publi · links de afiliado</span></div></div>"""
 
+def _sem_dobra(texto, destaque):
+    """Evita frase dobrada (PTK 19/12): o desenho escreve texto + destaque. Se o destaque já está no fim do texto,
+    tira do texto; se está no começo ou no meio, mantém o texto inteiro e zera o destaque."""
+    t, d = (texto or "").strip(), (destaque or "").strip()
+    if not d:
+        return t, ""
+    tl, dl = t.lower(), d.lower()
+    if tl.endswith(dl):
+        base = t[: len(t) - len(d)].rstrip(" ,:;-")
+        return (base, d) if base else (t, "")
+    if dl in tl:
+        return t, ""
+    return t, d
+
+def _repetido(texto, n=3):
+    """Acha uma sequência de n palavras repetida no mesmo texto (revisão final antes de desenhar)."""
+    w = [x.strip(".,!?:;").lower() for x in (texto or "").split()]
+    vistos = set()
+    for i in range(len(w) - n + 1):
+        g = tuple(w[i:i + n])
+        if g in vistos:
+            return " ".join(g)
+        vistos.add(g)
+    return None
+
+def revisar_textos(pedido):
+    """Corrige campo + destaque repetidos e recusa qualquer frase que ainda saia dobrada."""
+    pares = [(pedido["capa"], "problema", "destaque"), (pedido["capa"], "promessa", "promessa_destaque"),
+             (pedido["resumo"], "titulo", "destaque"), (pedido["final"], "chamada", "chamada_destaque")]
+    pares += [(it, "nome", "nome_destaque") for it in pedido["produtos"]]
+    # No estilo C, o destaque do problema da capa e do título do resumo é marcado DENTRO da frase (marca()).
+    inline = {("capa", "problema"), ("resumo", "titulo")} if pedido.get("estilo") == "C" else set()
+    nomes = {id(pedido["capa"]): "capa", id(pedido["resumo"]): "resumo"}
+    for obj, campo, dest in pares:
+        if campo in obj:
+            t, d = (obj.get(campo) or "").strip(), (obj.get(dest) or "").strip()
+            if (nomes.get(id(obj)), campo) in inline and d and d.lower() in t.lower():
+                frase = t
+            else:
+                obj[campo], obj[dest] = _sem_dobra(t, d)
+                frase = f"{obj[campo]} {obj[dest]}".strip()
+            r = _repetido(frase)
+            if r:
+                raise SystemExit(f"texto dobrado no carrossel ({campo}): '{r}' em '{frase}'")
+    return pedido
+
 ESTILOS = {
     "A": (a_capa, a_produto, a_resumo, a_final),
     "B": (b_capa, b_produto, b_resumo, b_final),
@@ -224,6 +270,7 @@ def montar(pedido, saida: Path):
     if estilo not in ESTILOS: raise SystemExit(f"estilo inválido: {estilo}")
     n = len(pedido["produtos"])
     if not 3 <= n <= 6: raise SystemExit(f"carrossel precisa de 3 a 6 produtos (veio {n})")
+    revisar_textos(pedido)  # frase dobrada nunca chega ao desenho (PTK 19/12)
     capa, produto, resumo, final = ESTILOS[estilo]
     total = n + 3
     cards = [capa(pedido, f"1/{total}", n)]

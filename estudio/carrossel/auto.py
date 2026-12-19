@@ -59,6 +59,7 @@ Aprendizados que já valem (não repetir erros, repetir acertos):
 {aprend}
 
 9. Legenda (Instagram e Facebook): 2 a 4 linhas curtas. A 1ª linha diz o problema com as palavras que a pessoa buscaria (a busca do Instagram lê a legenda). Termine com: "Arrasta pra ver e salva pra hora da compra." Não escreva "#publi" nem link: o robô põe sozinho.
+10. {REGRA_DESTAQUE}
 
 Responda só JSON neste formato:
 {{"tema": "...",
@@ -67,6 +68,9 @@ Responda só JSON neste formato:
   "produtos": [{{"id": "...", "nome": "até 3 palavras", "nome_destaque": "até 3 palavras", "beneficio": "até 70 caracteres", "beneficio_curto": "até 32 caracteres"}}],
   "resumo": {{"titulo": "até 4 palavras", "destaque": "1 a 2 palavras"}},
   "final": {{"chamada": "até 9 palavras", "chamada_destaque": "até 3 palavras ou vazio", "sub": "até 12 palavras", "nota_mao": "até 5 palavras"}}}}"""
+# PTK 19/12: frase dobrada ("Cinco achados pra organizar seu quarto organizar seu quarto"). O desenho escreve
+# campo + destaque em sequência: o destaque é a CONTINUAÇÃO da frase e nunca se repete dentro do campo principal.
+REGRA_DESTAQUE = "REGRA: promessa_destaque, nome_destaque, chamada_destaque e (nos estilos A e B) destaque são a CONTINUAÇÃO da frase: NUNCA repita esse pedaço dentro de promessa, nome, chamada ou problema. O texto final é campo + destaque, então leia junto e confira que nenhuma palavra sai dobrada."
 
 
 def corta(t, n):
