@@ -41,7 +41,9 @@ travessão, sem "descubra", "confira", "incrível", "imperdível", "nesse vídeo
    da Factor, como a Lu do Magalu. Ponha a Cléo na maioria dos posts (capa ou último card) com o campo do slide
    "personagem": {"nome":"Cléo","pose":"<pose da lista>","fala":"<até 12 palavras, sem emoji>"}; sábado ela comanda o post.
    Léo e Thati entram em alguns posts para interagir (Léo pergunta, Cléo responde). Legenda em 1ª pessoa, na voz da Cléo.
-   Nunca dizem que testaram, usaram ou compraram; Helena fora; o 1º post de cada um é a apresentação como personagem virtual. Carrossel: 3 a 7 slides {"kicker","headline","body"}, capa com gancho (headline ≤ 60),
+   Nunca dizem que testaram, usaram ou compraram; Helena fora; o 1º post de cada um é a apresentação como personagem virtual.
+   Na pose cleo-celular-tela-branca, SEMPRE ponha "oferta": <id de oferta aprovada, preço recente, da categoria do post>: a tela
+   mostra o produto com preço e data (única exceção de preço, PTK 19/12). Tela vazia parece erro. Carrossel: 3 a 7 slides {"kicker","headline","body"}, capa com gancho (headline ≤ 60),
    1 ideia por slide (headline ≤ 70, body ≤ 220). Imagem: 1 slide (headline ≤ 70, body ≤ 160). Legenda: 1ª linha com palavras de
    busca, 1 a 3 parágrafos curtos, pedido de ENVIO concreto, depois curtir, salvar e seguir a @factorofertas e "ofertas do dia nos
    stories e no canal do Telegram (link na bio)"; até 1.200 caracteres (imagem 600); 3 a 5 hashtags. Grave:
