@@ -4,10 +4,11 @@ import { airfryer } from "./airfryer";
 import { caneta } from "./caneta";
 import { caneta_clique } from "./caneta_clique";
 import { chaveiro } from "./chaveiro";
+import { descarga } from "./descarga";
 import { fechadura } from "./fechadura";
 import { geladeira } from "./geladeira";
 import { microondas } from "./microondas";
 import type { TemaCinema } from "./tipo";
 
-export const TEMAS: Record<string, TemaCinema> = { airfryer, caneta, caneta_clique, chaveiro, fechadura, geladeira, microondas };
+export const TEMAS: Record<string, TemaCinema> = { airfryer, caneta, caneta_clique, chaveiro, descarga, fechadura, geladeira, microondas };
 export type { TemaCinema };
