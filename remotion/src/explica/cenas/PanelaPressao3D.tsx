@@ -87,7 +87,7 @@ function shots(cue: Cue): Shot[] {
   const co = cue("corte");
   const list: Shot[] = [
     // gancho: já em corte, vapor preso, pino chiando e o termômetro nos 120
-    { at: 0, a: C(0.36, 0.3, 6.0, 0.15, 1.05, 0), b: C(0.2, 0.28, 5.6, 0.15, 1.05, 0), dur: he },
+    { at: 0, a: C(0.36, 0.3, 5.2, 0.1, 1.5, 0), b: C(0.2, 0.28, 4.8, 0.1, 1.5, 0), dur: he },
     // a água quente (ainda fechada, de frente, no fogo)
     { at: he, a: C(-0.45, 0.22, 7.0, 0, 1.0, 0), b: C(-0.32, 0.22, 6.6, 0, 1.0, 0) },
     // a promessa do erro: de cima, a tampa e as válvulas
@@ -95,23 +95,23 @@ function shots(cue: Cue): Shot[] {
     // o corte: a metade da frente some
     { at: co - 0.08, a: C(0.1, 0.26, 7.0, 0, 1.0, 0), b: C(0.0, 0.25, 6.5, 0, 1.0, 0) },
     // a borracha veda (beirada da tampa, de perto)
-    { at: cue("borracha_veda") - 0.08, a: C(-0.12, 0.14, 3.0, -0.62, 1.52, -0.1), b: C(-0.04, 0.12, 2.7, -0.62, 1.52, -0.1) },
+    { at: cue("borracha_veda") - 0.08, a: C(0.05, 0.38, 3.4, -0.45, 1.5, -0.25), b: C(0.12, 0.36, 3.1, -0.45, 1.5, -0.25) },
     // o vapor fica preso
     { at: cue("vapor_preso") - 0.08, a: C(0.2, 0.2, 3.9, 0, 1.4, -0.2), b: C(0.1, 0.18, 3.6, 0, 1.4, -0.2) },
     // a pressão sobe
     { at: cue("pressao_sobe") - 0.08, a: C(-0.18, 0.4, 5.2, 0, 1.15, 0), b: C(-0.06, 0.38, 4.8, 0, 1.15, 0) },
     // as bolhas seguram
-    { at: cue("bolhas_seguram") - 0.08, a: C(0.24, 0.12, 3.0, 0.1, 0.8, -0.2), b: C(0.14, 0.1, 2.7, 0.1, 0.8, -0.2) },
+    { at: cue("bolhas_seguram") - 0.08, a: C(0.24, 0.24, 3.8, 0.1, 1.3, -0.2), b: C(0.14, 0.22, 3.5, 0.1, 1.3, -0.2) },
     // termômetro: 100 graus
     { at: cue("termometro_100") - 0.08, a: C(0.22, 0.12, 3.4, TX + 0.12, Y100, 0.1), b: C(0.14, 0.12, 3.1, TX + 0.12, Y100, 0.1) },
     // termômetro: 120 graus
     { at: cue("termometro_120") - 0.08, a: C(0.06, 0.16, 3.8, TX + 0.05, Y120 - 0.1, 0.1), b: C(-0.02, 0.16, 3.5, TX + 0.05, Y120 - 0.1, 0.1) },
     // o feijão cozinha (bem de perto, dentro da água)
-    { at: cue("feijao_cozinha") - 0.08, a: C(-0.16, 0.1, 2.6, -0.2, 0.55, -0.2), b: C(-0.08, 0.1, 2.4, -0.2, 0.55, -0.2) },
+    { at: cue("feijao_cozinha") - 0.08, a: C(-0.16, 0.24, 3.6, -0.2, 1.25, -0.2), b: C(-0.08, 0.22, 3.3, -0.2, 1.25, -0.2) },
     // o chiado da válvula com pino
     { at: cue("valvula_chia") - 0.08, a: C(0.32, 0.22, 4.0, 0, YT + 0.2, 0), b: C(0.2, 0.2, 3.7, 0, YT + 0.2, 0) },
     // o erro: encher até a boca
-    { at: cue("erro_revela") - 0.08, a: C(-0.2, 0.3, 4.8, 0, 1.05, 0), b: C(-0.1, 0.28, 4.4, 0, 1.05, 0) },
+    { at: cue("erro_revela") - 0.08, a: C(-0.2, 0.3, 4.6, 0, 1.45, 0), b: C(-0.1, 0.28, 4.2, 0, 1.45, 0) },
     // a válvula entope
     { at: cue("valvula_entope") - 0.08, a: C(0.4, 0.3, 3.3, 0, YT + 0.1, 0), b: C(0.3, 0.28, 3.0, 0, YT + 0.1, 0) },
     // fim: plano aberto, panela no meio-baixo (as cartelas ficam em cima); a água volta para os 2/3
@@ -173,7 +173,7 @@ const CameraRig: React.FC<{ cam: Cam; baixo: number; altos: THREE.Vector3[]; foc
     let pior = 1920;
     for (const p of altos) {
       w.copy(p).project(cm);
-      if (w.z > 1 || Math.abs(w.x) > 1.05) continue;
+      if (w.z > 1 || Math.abs(w.x) > 1.05 || w.y > 1.02) continue; // fora do quadro (acima) não atrapalha título
       pior = Math.min(pior, (1 - (w.y + 1) / 2) * 1920);
     }
     let fundo = 0;
@@ -317,7 +317,7 @@ export const PanelaPressao3D: React.FC<{ cues: Record<string, number>; modo?: st
   const cam = camera(t, cue);
   const baixoPx = 300;
   // pontos mais altos: topo do peso da válvula, do cabo e do termômetro (a câmera inclina ou afasta se entrarem no terço de cima)
-  const altos: THREE.Vector3[] = [v(0, YT + 0.42 + (e.chia > 0.02 ? 0.62 : 0), 0), v(-1.6, YR + 0.12, 0), v(-0.6, YT + 0.14, 0), v(0.6, YT + 0.14, 0), v(TX, T_Y1 + 0.1, 0.1), v(R, YR + 0.1, 0), v(-R, YR + 0.1, 0)];
+  const altos: THREE.Vector3[] = [v(0, YT + 0.42 + (e.chia > 0.02 ? 0.3 : 0), 0), v(-1.6, YR + 0.12, 0), v(-0.6, YT + 0.14, 0), v(0.6, YT + 0.14, 0), v(TX, T_Y1 + 0.1, 0.1), v(R, YR + 0.1, 0), v(-R, YR + 0.1, 0), v(0, YR, -0.7), v(-0.7, YR, -0.5), v(0.7, YR, -0.5)];
   const foco = [v(cam.tx, cam.ty, cam.tz)];
 
   // água: cor pela temperatura; brilho vermelho no erro
@@ -531,6 +531,13 @@ export const PanelaPressao3D: React.FC<{ cues: Record<string, number>; modo?: st
           <torusGeometry args={[RI + 0.02, 0.035 + 0.02 * e.bVeda, 10, 72]} />
           <meshStandardMaterial color="#2a1d1a" roughness={0.8} emissive={OURO_C} emissiveIntensity={2.4 * e.bVeda + 0.15 * e.veda} clippingPlanes={clip} />
         </mesh>
+        {/* brilho da vedação: anel dourado em volta da beirada quando a borracha fecha */}
+        {e.bVeda > 0.02 && (
+          <mesh position={[0, YR + 0.01, 0]} rotation={[Math.PI / 2, 0, 0]}>
+            <torusGeometry args={[R + 0.05, 0.05, 10, 72]} />
+            <meshBasicMaterial color="#ffd27a" transparent opacity={0.85 * e.bVeda * (0.75 + 0.25 * Math.sin(t * 9))} blending={THREE.AdditiveBlending} depthWrite={false} depthTest={false} clippingPlanes={clip} />
+          </mesh>
+        )}
         {/* barra de cima da tampa */}
         <mesh position={[-0.1, YT + 0.08, 0]}>
           <boxGeometry args={[1.3, 0.08, 0.16]} />
@@ -569,8 +576,8 @@ export const PanelaPressao3D: React.FC<{ cues: Record<string, number>; modo?: st
       {e.chia > 0.02 && jato.map((j, i) => {
         const k = (t * 1.5 + j.ph) % 1;
         return (
-          <mesh key={`ja${i}`} position={[PINO.x + j.dx * k + Math.sin(t * 30 + i) * 0.015, PINO.y + 0.36 + k * 0.6, PINO.z + j.dz * k]}>
-            <sphereGeometry args={[j.s * (0.5 + k * 1.0), 8, 8]} />
+          <mesh key={`ja${i}`} position={[PINO.x + j.dx * k + Math.sin(t * 30 + i) * 0.015, PINO.y + 0.36 + k * 0.32, PINO.z + j.dz * k * 1.6]}>
+            <sphereGeometry args={[j.s * (0.5 + k * 0.8), 8, 8]} />
             <meshBasicMaterial color="#f7f2ea" transparent opacity={0.55 * e.chia * (1 - k)} depthWrite={false} />
           </mesh>
         );
