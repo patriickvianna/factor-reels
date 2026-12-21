@@ -61,10 +61,12 @@ sob medida, com os movimentos disparados pelas palavras da fala. Você mesmo apr
    Quando a cena passar e for publicada, feche o alerta, se houver: `update system_alerts set resolved_at = now() where check_key = 'cena:<id>' and resolved_at is null;`
 
 ## Aprovado: publicar
-1. A partir do main atualizado (`git fetch --depth 20 origin main && git checkout -B publicar FETCH_HEAD`), traga só os seus arquivos
-   da cena (`git checkout cena/<chave> -- <arquivos>` se veio de um ramo), commit "Cena <chave> (Reels #<id>, GUT #234)" com
-   `-c user.name="Claude" -c user.email="noreply@anthropic.com"`; push: `git -c push.negotiate=true push origin HEAD:main`.
-   Depois apague o ramo de andamento: `git push origin --delete cena/<chave>` (se existir).
+1. **Nunca envie para o main** (a tarefa agendada não tem permissão, e isso é proteção: PTK 21/12, GUT #327).
+   Grave a versão aprovada no ramo da cena: `git checkout -B cena/<chave> && git add <seus arquivos> && git commit -m "Cena <chave> aprovada (Reels #<id>, GUT #234)" && git -c push.negotiate=true push -f origin cena/<chave>`.
+   O ramo precisa ter `remotion/src/explica/temas/<chave>.tsx` exportando `const <chave>` (nome do arquivo = chave) e a cena em `cenas/`.
+   Só os arquivos de `remotion/src/explica/cenas/` e `temas/` são aproveitados; o `temas/index.ts` do ramo é ignorado
+   (o robô acrescenta a cena na lista sozinho). Mudança fora dessas pastas vai pelo pedido de correção do `LEIA.md`.
+   O robô do cinema pega a cena do ramo, monta o vídeo e, com o vídeo entregue, junta a cena no main e apaga o ramo.
 2. Banco: `insert into reel_cenas (cena, nome, palavras, movimentos) values ('<chave>', '<nome>', array['<termos do tema>'], '<{"movimento": "o que mostra"}>'::jsonb) on conflict (cena) do update set nome=excluded.nome, palavras=excluded.palavras, movimentos=excluded.movimentos, pronta=true;`
    e `update reels set roteiro = roteiro || '{"cena":"<chave>"}'::jsonb where id = <id>;`
 3. O robô do cinema (cinema.yml) monta o vídeo sozinho (o porteiro acorda a cada 10 min).

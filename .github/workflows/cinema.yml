@@ -4,6 +4,9 @@
 # 2) preparar: voz, instante de cada palavra, cues e mixagem;
 # 3) partes: 6 máquinas renderizam um pedaço cada (a cena 3D é pesada);
 # 4) juntar: cola os pedaços, põe o som, guarda como Release e avisa o Supabase.
+# Cena nova (GUT #327, PTK 21/12): o Cenógrafo só envia para o ramo cena/<chave> (a tarefa agendada não pode
+# enviar direto ao main). Este robô pega a cena do ramo, monta o vídeo e, se der certo, junta a cena no main
+# e apaga o ramo. Só entram arquivos de remotion/src/explica/cenas e temas (o resto do ramo é ignorado).
 name: Reels cinema
 on:
   workflow_dispatch: {}
@@ -24,6 +27,7 @@ jobs:
     outputs:
       tem: ${{ steps.c.outputs.tem }}
       id: ${{ steps.c.outputs.id }}
+      cena: ${{ steps.c.outputs.cena }}
     steps:
       - uses: actions/checkout@v4
         with: { sparse-checkout: .github/scripts }
@@ -34,7 +38,7 @@ jobs:
           echo "$R" | jq -c '{ok, n: (.jobs|length), ids: [.jobs[]?.id]}'
           mkdir -p job
           echo "$R" | jq --arg t "$(date -u +%FT%TZ)" '.jobs[0] // empty | . + {started_at: $t}' > job/job.json
-          if [ -s job/job.json ]; then echo "tem=1" >> "$GITHUB_OUTPUT"; echo "id=$(jq -r .id job/job.json)" >> "$GITHUB_OUTPUT"; else echo "tem=0" >> "$GITHUB_OUTPUT"; fi
+          if [ -s job/job.json ]; then echo "tem=1" >> "$GITHUB_OUTPUT"; echo "id=$(jq -r .id job/job.json)" >> "$GITHUB_OUTPUT"; echo "cena=$(jq -r '.cena // empty' job/job.json | tr -cd 'a-z0-9_')" >> "$GITHUB_OUTPUT"; else echo "tem=0" >> "$GITHUB_OUTPUT"; fi
       - if: steps.c.outputs.tem == '1'
         uses: actions/upload-artifact@v4
         with: { name: job, path: job/ }
@@ -50,6 +54,9 @@ jobs:
       GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
     steps:
       - uses: actions/checkout@v4
+      - name: Cena nova do ramo cena/<chave> (se ainda não está no main)
+        env: { CENA: "${{ needs.pegar.outputs.cena }}" }
+        run: bash .github/scripts/cena-do-ramo.sh trazer
       - uses: actions/setup-python@v5
         id: py
         with: { python-version: "3.11" }
@@ -91,7 +98,7 @@ jobs:
         with: { name: preparo, path: out/ }
 
   partes:
-    needs: preparar
+    needs: [pegar, preparar]
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     strategy:
@@ -100,6 +107,9 @@ jobs:
         parte: ${{ fromJSON(needs.preparar.outputs.partes) }}
     steps:
       - uses: actions/checkout@v4
+      - name: Cena nova do ramo cena/<chave> (se ainda não está no main)
+        env: { CENA: "${{ needs.pegar.outputs.cena }}" }
+        run: bash .github/scripts/cena-do-ramo.sh trazer
       - uses: actions/setup-node@v4
         with: { node-version: "22", cache: npm, cache-dependency-path: remotion/package-lock.json }
       - uses: actions/download-artifact@v4
@@ -114,7 +124,7 @@ jobs:
         with: { name: "parte-${{ matrix.parte }}", path: "p${{ matrix.parte }}.mp4" }
 
   juntar:
-    needs: partes
+    needs: [pegar, partes]
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     env:
@@ -142,6 +152,9 @@ jobs:
         run: bash remotion/join-explica.sh partes out/voz.wav out/final.mp4
       - name: Conferir, guardar como Release e avisar o Supabase
         run: /opt/venv-main/bin/python render/cinema.py entregar job/job.json out out/final.mp4
+      - name: Vídeo entregue → juntar a cena no main e apagar o ramo
+        env: { CENA: "${{ needs.pegar.outputs.cena }}" }
+        run: bash .github/scripts/cena-do-ramo.sh juntar
 
   avisar-falha:
     needs: [pegar, preparar, partes, juntar]
