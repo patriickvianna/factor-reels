@@ -8,7 +8,8 @@ import { descarga } from "./descarga";
 import { fechadura } from "./fechadura";
 import { geladeira } from "./geladeira";
 import { microondas } from "./microondas";
+import { panela } from "./panela";
 import type { TemaCinema } from "./tipo";
 
-export const TEMAS: Record<string, TemaCinema> = { airfryer, caneta, caneta_clique, chaveiro, descarga, fechadura, geladeira, microondas };
+export const TEMAS: Record<string, TemaCinema> = { airfryer, caneta, caneta_clique, chaveiro, descarga, fechadura, geladeira, microondas, panela };
 export type { TemaCinema };
