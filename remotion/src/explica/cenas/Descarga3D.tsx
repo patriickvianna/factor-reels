@@ -272,12 +272,11 @@ function escolhe(L: Shot[], t: number, fim: boolean): { c: Cam; t0: number } {
   const s = L[i];
   const next = L[i + 1]?.at ?? s.at + 6;
   const span = Math.max(0.1, next - s.at);
-  const partes = fim ? 1 : Math.max(1, Math.ceil(span / 2.8));
+  const partes = 1; // câmera contínua na tomada inteira (GUT #328: o recomeço a cada 2,8 s fazia a câmera pular)
   const sub = Math.min(partes - 1, Math.floor(((t - s.at) / span) * partes));
   const t0 = s.at + (span / partes) * sub;
-  const k = easeOut((t - t0) / (s.dur ?? Math.min(2.8, span / partes + 0.6)));
+  const k = easeOut((t - t0) / (s.dur ?? span + 0.6));
   let c: Cam = { az: mix(s.a.az, s.b.az, k), el: mix(s.a.el, s.b.el, k), dist: mix(s.a.dist, s.b.dist, k), tx: mix(s.a.tx, s.b.tx, k), ty: mix(s.a.ty, s.b.ty, k), tz: mix(s.a.tz, s.b.tz, k) };
-  if (sub % 2 === 1) c = { ...c, az: c.az - 0.28, el: c.el + 0.05, dist: c.dist * 0.92 };
   return { c, t0 };
 }
 
@@ -290,14 +289,14 @@ function camera(t: number, cue: Cue): { cam: Cam; livre: boolean } {
   const r = escolhe(livre ? shots(cue) : perto(cue), t, fim);
   const c = r.c;
   const t0 = Math.max(r.t0, tm);
-  const punch = 1 - easeOut((t - t0) / 0.28);
-  c.dist *= 1 + 0.09 * punch;
+  const punch = 1 - easeOut((t - t0) / 0.5);
+  c.dist *= 1 + 0.035 * punch;
   for (const at of impactos(cue)) {
     const d = t - at;
     if (d >= 0 && d < 0.45) {
       const amp = (1 - d / 0.45) * 0.03;
-      c.az += Math.sin(t * 91) * amp;
-      c.el += Math.cos(t * 77) * amp * 0.7;
+      c.az += Math.sin(d * 9) * amp; // empurrão único e amortecido (antes seno de 91/s: chacoalho)
+      c.el += Math.sin(d * 7) * amp * 0.5;
     }
   }
   c.az += Math.sin(t * 0.4) * 0.02;
@@ -315,7 +314,7 @@ const CameraRig: React.FC<{ cam: Cam; baixo: number; altos: THREE.Vector3[]; foc
   const w = new THREE.Vector3();
   let dist = cam.dist;
   let sobe = 0;
-  for (let it = 0; it < (ativo ? 240 : 1); it++) {
+  for (let it = 0; it < (ativo ? 1200 : 1); it++) {
     const x = cam.tx + Math.sin(cam.az) * Math.cos(cam.el) * dist;
     const z = cam.tz + Math.cos(cam.az) * Math.cos(cam.el) * dist;
     const y = cam.ty + Math.sin(cam.el) * dist;
@@ -344,10 +343,10 @@ const CameraRig: React.FC<{ cam: Cam; baixo: number; altos: THREE.Vector3[]; foc
     // os dois ao mesmo tempo: afasta
     // perto do limite de baixo: subir o olhar faria o alvo passar dele (oscila); então afasta
     if (alto && (baixo2 || fundo > FOCO_MAX - 40)) {
-      dist *= 1.04;
+      dist *= 1.008;
     }
-    else if (alto) sobe += 0.01 * dist;
-    else sobe -= 0.01 * dist;
+    else if (alto) sobe += 0.002 * dist;
+    else sobe -= 0.002 * dist;
   }
   return null;
 };

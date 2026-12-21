@@ -174,22 +174,21 @@ function cameraEdicao(t: number, cue: (k: string) => number): Cam {
   const next = shots[i + 1]?.at ?? s.at + 6;
   // plano longo demais? corta no meio para o outro lado (nunca mais de ~2,8 s sem corte)
   const span = next - s.at;
-  const partes = Math.max(1, Math.ceil(span / 2.8));
+  const partes = 1; // câmera contínua na tomada inteira (GUT #328: o recomeço a cada 2,8 s fazia a câmera pular)
   const sub = Math.min(partes - 1, Math.floor(((t - s.at) / span) * partes));
   const t0 = s.at + (span / partes) * sub;
-  const k = easeOut((t - t0) / (s.dur ?? Math.min(2.8, span / partes + 0.6)));
+  const k = easeOut((t - t0) / (s.dur ?? span + 0.6));
   let c = { az: mix(s.a.az, s.b.az, k), el: mix(s.a.el, s.b.el, k), dist: mix(s.a.dist, s.b.dist, k), ty: mix(s.a.ty, s.b.ty, k) };
-  if (sub % 2 === 1) c = { ...c, az: -c.az * 0.9 + 0.15, dist: c.dist * 0.92 };
   // soco de zoom na entrada de cada plano
-  const punch = 1 - easeOut((t - t0) / 0.28);
-  c.dist *= 1 + 0.09 * punch;
+  const punch = 1 - easeOut((t - t0) / 0.5);
+  c.dist *= 1 + 0.035 * punch;
   // tremida nos impactos
   for (const at of impactos(cue)) {
     const d = t - at;
     if (d >= 0 && d < 0.45) {
       const amp = (1 - d / 0.45) * 0.035;
-      c.az += Math.sin(t * 91) * amp;
-      c.el += Math.cos(t * 77) * amp * 0.7;
+      c.az += Math.sin(d * 9) * amp; // empurrão único e amortecido (antes seno de 91/s: chacoalho)
+      c.el += Math.sin(d * 7) * amp * 0.5;
     }
   }
   return c;

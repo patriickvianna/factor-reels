@@ -98,7 +98,7 @@ const titulos = (p: ExplicaProps): Bloco[] => {
       const tr = t - c("rebarba");
       return (
         <div style={{ ...centro, opacity: 1 - s }}>
-          <div style={{ ...anton(160, VERMELHO), transform: `scale(${slam(k)}) translateX(${Math.sin(tr * 60) * 9 * Math.max(0, 1 - tr / 0.4)}px)` }}>FARPINHAS</div>
+          <div style={{ ...anton(160, VERMELHO), transform: `scale(${slam(k)}) translateX(${Math.sin(tr * 22) * 9 * Math.max(0, 1 - tr / 0.4)}px)` }}>FARPINHAS</div>
           <Mascara texto="na beirada" k={k - 0.2} estilo={serif(96, "#f2ead8")} />
         </div>
       );

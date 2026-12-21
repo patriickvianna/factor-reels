@@ -94,7 +94,7 @@ const titulos = (p: ExplicaProps): Bloco[] => {
       return (
         <div style={{ ...centro, opacity: 1 - s }}>
           <div style={{ ...anton(100, VERMELHO), transform: `scale(${slam(k)})` }}>O DETALHE:</div>
-          <div style={{ ...anton(160, VERMELHO), marginTop: 14, transform: `scale(${slam(tr - 0.25)}) translateX(${Math.sin(tr * 60) * 10 * Math.max(0, 1 - (tr - 0.25) / 0.4)}px)`, opacity: eo((tr - 0.2) / 0.1) }}>MAIS FUNDO</div>
+          <div style={{ ...anton(160, VERMELHO), marginTop: 14, transform: `scale(${slam(tr - 0.25)}) translateX(${Math.sin(tr * 22) * 10 * Math.max(0, 1 - (tr - 0.25) / 0.4)}px)`, opacity: eo((tr - 0.2) / 0.1) }}>MAIS FUNDO</div>
         </div>
       );
     } },

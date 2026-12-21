@@ -66,7 +66,7 @@ const titulos = (p: ExplicaProps): Bloco[] => {
       return (
         <div style={{ ...centro, opacity: 1 - s }}>
           <Passo n={3} k={k} />
-          <div style={{ ...anton(150, OURO), transform: `scale(${slam(k)}) translate(${Math.sin(tr * 70) * 4}px, ${Math.cos(tr * 63) * 3}px)` }}>2,5 BILHÕES</div>
+          <div style={{ ...anton(150, OURO), transform: `scale(${slam(k)}) translate(${Math.sin(tr * 22) * 4}px, ${Math.cos(tr * 22) * 3}px)` }}>2,5 BILHÕES</div>
           {t >= tSegundo - 0.05 ? <Mascara texto="de vezes por segundo" k={t - tSegundo + 0.05} estilo={serif(86, "#f2ead8")} /> : <Mascara texto="a água balança" k={k - 0.2} estilo={serif(92, "#f2ead8")} />}
         </div>
       );
@@ -105,7 +105,7 @@ const titulos = (p: ExplicaProps): Bloco[] => {
       const tr = t - c("erro_revela");
       return (
         <div style={{ ...centro, opacity: 1 - s }}>
-          <div style={{ ...anton(190, VERMELHO), transform: `scale(${slam(k)}) translateX(${Math.sin(tr * 60) * 9 * Math.max(0, 1 - tr / 0.4)}px)` }}>O ERRO</div>
+          <div style={{ ...anton(190, VERMELHO), transform: `scale(${slam(k)}) translateX(${Math.sin(tr * 22) * 9 * Math.max(0, 1 - tr / 0.4)}px)` }}>O ERRO</div>
           {t >= tApita - 0.05 ? <Mascara texto="comer quando apita" k={t - tApita + 0.05} estilo={serif(92, "#f2ead8")} /> : <Mascara texto="é na hora" k={k - 0.2} estilo={serif(100, "#f2ead8")} />}
         </div>
       );

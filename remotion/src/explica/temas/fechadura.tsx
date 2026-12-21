@@ -90,7 +90,7 @@ const titulos = (p: ExplicaProps): Bloco[] => {
           {tr < 0 ? (
             <Mascara texto="PINO ATRAVESSADO" k={k - 0.18} atraso={0.015} estilo={anton(92)} />
           ) : (
-            <div style={{ ...anton(150, VERMELHO), marginTop: 18, transform: `scale(${slam(tr)}) translateX(${Math.sin(tr * 60) * 10 * Math.max(0, 1 - tr / 0.4)}px)` }}>TRAVOU</div>
+            <div style={{ ...anton(150, VERMELHO), marginTop: 18, transform: `scale(${slam(tr)}) translateX(${Math.sin(tr * 22) * 10 * Math.max(0, 1 - tr / 0.4)}px)` }}>TRAVOU</div>
           )}
         </div>
       );

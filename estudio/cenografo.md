@@ -14,7 +14,7 @@ sob medida, com os movimentos disparados pelas palavras da fala. Você mesmo apr
 
 ## Antes de escrever, leia (nesta ordem)
 1. `remotion/src/explica/temas/tipo.ts` (o contrato de um tema) e `temas/airfryer.tsx` (títulos, cartelas, cortes, alfinete).
-2. `remotion/src/explica/AirFryer3D.tsx` (a cena modelo: câmera com planos, cortes secos ≤ 2,8 s, soco de zoom, tremida e flash,
+2. `remotion/src/explica/AirFryer3D.tsx` (a cena modelo: câmera com planos, um movimento contínuo por tomada, soco de zoom leve, empurrão amortecido e flash,
    partículas, luz quente, peças em corte, velocidades integradas quadro a quadro a partir dos cues).
 3. `.claude/skills/animacao-cinema/SKILL.md` e as skills de apoio em `.claude/skills` (threejs-animation, particle-system,
    shader-glsl, kinetic-typography).
@@ -34,11 +34,17 @@ sob medida, com os movimentos disparados pelas palavras da fala. Você mesmo apr
 
 ## Conferir (a régua: TUDO precisa passar)
 1. `cd remotion && npx tsc --noEmit -p . 2>&1 | grep -v historinha` sem erro (o erro de historinha-index.ts é antigo).
+   E `bash estudio/checar-cena.sh remotion/src/explica/cenas/<Nome>3D.tsx remotion/src/explica/temas/<chave>.tsx` sem REPROVA
+   (câmera que recomeça/salta, balanço acima de 25 por segundo, enquadramento em degraus). Não copie a câmera de cena antiga sem passar nisso.
 2. Prévia sem voz: grave o roteiro do banco em `/tmp/previa/roteiro.json` e rode `python3 render/previa.py /tmp/previa/roteiro.json /tmp/previa/props.json --tema <chave>`.
 3. Quadros: `cd remotion && REMOTION_BUNDLE=/tmp/rb-<chave>-<rodada> REMOTION_BROWSER=/usr/bin/google-chrome REMOTION_GL=swangle node render-explica.mjs /tmp/previa/props.json /tmp/previa/x.mp4 --stills=<8 a 10 instantes, um em cada cue importante, separados por vírgula>:/tmp/previa/quadro`
    (pasta de bundle NOVA a cada mudança no código).
+3b. Fluidez (GUT #328): renderize 6 s do trecho mais movimentado da prévia (`--part=<i>/<n>` com REMOTION_CONCURRENCY=1)
+   e rode `python3 render/fluidez.py /tmp/previa/x.mp4 --regua`: no máximo 0,6 tranco por segundo, senão reprova.
 4. `python3 render/mosaico.py /tmp/previa/quadro /tmp/previa/mosaico.jpg` e OLHE o mosaico (Read), comparando com a air fryer embaixo:
-   - movimento: um plano novo a cada ≤ 2,8 s, cada plano com movimento próprio; cada gatilho do roteiro mexe a cena;
+   - movimento: corte só na troca de tomada (cada gatilho do roteiro mexe a cena) e, dentro da tomada, um movimento de câmera
+     contínuo e fluido (PTK 21/12: "quero algo mais fluído e natural"; GUT #328). Nada de recomeçar o movimento, saltar de
+     ângulo, tremida ou chacoalho: impacto = empurrão único amortecido + flash;
    - cena: objeto 3D em corte, com pelo menos tantas peças se movendo quanto a air fryer; nada de tela parada, vazia ou simples demais;
    - títulos: 6 a 10, sem quebrar linha, sem cortar nas bordas, no terço de cima; alfinete do segredo visível até a revelação;
    - câmera nunca atravessa peça; a legenda embaixo continua legível;

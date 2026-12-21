@@ -44,7 +44,7 @@ const titulos = (p: ExplicaProps): Bloco[] => {
       ate,
       render: (k: number, t: number, s: number) => {
         const conta = x.a.startsWith("ATÉ") ? `ATÉ ${Math.min(6, Math.round(eo(k / 0.9) * 6))} LITROS` : x.a;
-        const treme = i === 0 || i === 8 ? Math.sin(t * 45) * 6 * Math.max(0, 1 - k / 0.7) : 0;
+        const treme = i === 0 || i === 8 ? Math.sin(t * 22) * 6 * Math.max(0, 1 - k / 0.7) : 0;
         return (
           <div style={{ ...centro, opacity: 1 - s }}>
             {x.passo ? <Passo n={x.passo} k={k} /> : null}

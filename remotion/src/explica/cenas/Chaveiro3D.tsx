@@ -185,20 +185,19 @@ function camera(t: number, cue: Cue): Cam {
   const next = L[i + 1]?.at ?? s.at + 6;
   const fim = t >= fimP2(cue) - 0.05;
   const span = next - s.at;
-  const partes = fim ? 1 : Math.max(1, Math.ceil(span / 2.8));
+  const partes = 1; // câmera contínua na tomada inteira (GUT #328: o recomeço a cada 2,8 s fazia a câmera pular)
   const sub = Math.min(partes - 1, Math.floor(((t - s.at) / span) * partes));
   const t0 = s.at + (span / partes) * sub;
-  const k = easeOut((t - t0) / (s.dur ?? Math.min(2.8, span / partes + 0.6)));
+  const k = easeOut((t - t0) / (s.dur ?? span + 0.6));
   let c: Cam = { az: mix(s.a.az, s.b.az, k), el: mix(s.a.el, s.b.el, k), dist: mix(s.a.dist, s.b.dist, k), tx: mix(s.a.tx, s.b.tx, k), ty: mix(s.a.ty, s.b.ty, k), tz: mix(s.a.tz, s.b.tz, k) };
-  if (sub % 2 === 1) c = { ...c, az: c.az > 1.6 ? c.az + 0.35 : -c.az * 0.9 + 0.12, dist: c.dist * 0.9 };
-  const punch = 1 - easeOut((t - t0) / 0.28);
-  c.dist *= 1 + 0.09 * punch;
+  const punch = 1 - easeOut((t - t0) / 0.5);
+  c.dist *= 1 + 0.035 * punch;
   for (const at of impactos(cue)) {
     const d = t - at;
     if (d >= 0 && d < 0.45) {
       const amp = (1 - d / 0.45) * 0.03;
-      c.az += Math.sin(t * 91) * amp;
-      c.el += Math.cos(t * 77) * amp * 0.7;
+      c.az += Math.sin(d * 9) * amp; // empurrão único e amortecido (antes seno de 91/s: chacoalho)
+      c.el += Math.sin(d * 7) * amp * 0.5;
     }
   }
   c.az += Math.sin(t * 0.4) * 0.02;
@@ -216,7 +215,7 @@ const CameraRig: React.FC<{ cam: Cam; baixo: number; altos: THREE.Vector3[]; foc
   const v = new THREE.Vector3();
   let dist = cam.dist;
   let sobe = 0; // primeiro inclina a câmera para cima (as peças descem na tela); só depois afasta
-  for (let it = 0; it < 80; it++) {
+  for (let it = 0; it < 400; it++) {
     const x = cam.tx + Math.sin(cam.az) * Math.cos(cam.el) * dist;
     const z = cam.tz + Math.cos(cam.az) * Math.cos(cam.el) * dist;
     const y = cam.ty + Math.sin(cam.el) * dist;
@@ -239,9 +238,9 @@ const CameraRig: React.FC<{ cam: Cam; baixo: number; altos: THREE.Vector3[]; foc
     const alto = pior < LIVRE;
     const baixo2 = fundo > FOCO_MAX;
     if (!alto && !baixo2) break;
-    if (alto && baixo2) dist *= 1.04;
-    else if (alto) sobe += 0.01 * dist;
-    else sobe -= 0.01 * dist;
+    if (alto && baixo2) dist *= 1.008;
+    else if (alto) sobe += 0.002 * dist;
+    else sobe -= 0.002 * dist;
   }
   return null;
 };

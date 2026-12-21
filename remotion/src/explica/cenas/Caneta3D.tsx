@@ -173,20 +173,19 @@ function camera(t: number, cue: (k: string) => number): Cam {
   const next = L[i + 1]?.at ?? s.at + 6;
   const fim = t >= cue("parte2") - 0.05;
   const span = next - s.at;
-  const partes = fim ? 1 : Math.max(1, Math.ceil(span / 2.8));
+  const partes = 1; // câmera contínua na tomada inteira (GUT #328: o recomeço a cada 2,8 s fazia a câmera pular)
   const sub = Math.min(partes - 1, Math.floor(((t - s.at) / span) * partes));
   const t0 = s.at + (span / partes) * sub;
-  const k = easeOut((t - t0) / (s.dur ?? Math.min(2.8, span / partes + 0.6)));
+  const k = easeOut((t - t0) / (s.dur ?? span + 0.6));
   let c: Cam = { az: mix(s.a.az, s.b.az, k), el: mix(s.a.el, s.b.el, k), dist: mix(s.a.dist, s.b.dist, k), y: mix(s.a.y, s.b.y, k), up: mix(s.a.up, s.b.up, k) };
-  if (sub % 2 === 1) c = Math.abs(c.az) > 0.8 ? { ...c, az: c.az + 0.22, dist: c.dist * 0.9 } : { ...c, az: -c.az * 0.9 + 0.12, dist: c.dist * 0.9 };
-  const punch = 1 - easeOut((t - t0) / 0.28);
-  c.dist *= 1 + 0.09 * punch;
+  const punch = 1 - easeOut((t - t0) / 0.5);
+  c.dist *= 1 + 0.035 * punch;
   for (const at of impactos(cue)) {
     const d = t - at;
     if (d >= 0 && d < 0.45) {
       const amp = (1 - d / 0.45) * 0.03;
-      c.az += Math.sin(t * 91) * amp;
-      c.el += Math.cos(t * 77) * amp * 0.7;
+      c.az += Math.sin(d * 9) * amp; // empurrão único e amortecido (antes seno de 91/s: chacoalho)
+      c.el += Math.sin(d * 7) * amp * 0.5;
     }
   }
   c.az += Math.sin(t * 0.4) * 0.02;

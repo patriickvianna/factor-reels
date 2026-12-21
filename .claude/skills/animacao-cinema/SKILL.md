@@ -25,8 +25,13 @@ Referência aprovada: Release `explica-airfryer-cinema-20261204-2003`. A receita
    - ponto e vírgula ficam ocultos; o ponto segura a palavra durante a pausa;
    - "?" e "!" animados; o tamanho segue a `forca` da voz.
 5. **Edição cinema** (`estilo=cinema`):
-   - corte seco a cada ≤2,8 s, com movimento próprio em cada plano e soco de zoom (+9%, 0,28 s);
-   - tremida e flash nos impactos;
+   - **câmera fluida e natural (PTK 21/12, GUT #328):** corte seco só na troca de tomada (cada assunto/gatilho do roteiro);
+     dentro da tomada, UM movimento contínuo (nunca recomeçar o movimento nem saltar de ângulo no meio dela);
+   - soco de zoom leve na entrada da tomada (+3,5%, 0,5 s);
+   - impactos: empurrão único e amortecido da câmera (seno de `d * 9`, d = tempo desde o impacto) e flash; **nada de tremida**;
+   - todo balanço no tempo (câmera, peças, títulos) com no máximo 25 por segundo no seno (a 30 quadros/s, mais que isso vira chacoalho);
+   - auto-enquadramento em passos finos (0.002 * dist), para a câmera não pular;
+   - régua: `bash estudio/checar-cena.sh` (código) e `python3 render/fluidez.py <prévia.mp4> --regua` (no máximo 0,6 tranco por segundo).
    - o gancho já abre por dentro e em movimento.
 6. **Títulos** (`titulosCinema`, no terço de cima, com véu escuro):
    - Anton nas palavras de impacto, Instrument Serif itálico dourado (#F1C46B) nas palavras bonitas, vermelho (#E8573F) só para o erro;

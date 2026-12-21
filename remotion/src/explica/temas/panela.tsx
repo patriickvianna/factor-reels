@@ -49,7 +49,7 @@ const titulos = (p: ExplicaProps): Bloco[] => {
       const tr = t - c("erro_promessa");
       return (
         <div style={{ ...centro, opacity: 1 - s }}>
-          <div style={{ ...anton(180, VERMELHO), transform: `scale(${slam(k)}) translateX(${Math.sin(tr * 60) * 8 * Math.max(0, 1 - tr / 0.4)}px)` }}>1 ERRO</div>
+          <div style={{ ...anton(180, VERMELHO), transform: `scale(${slam(k)}) translateX(${Math.sin(tr * 22) * 8 * Math.max(0, 1 - tr / 0.4)}px)` }}>1 ERRO</div>
           {t >= tComete - 0.35 ? <Mascara texto="quase todo mundo comete" k={t - tComete + 0.35} estilo={serif(80, "#f2ead8")} /> : <Mascara texto="bem comum" k={k - 0.2} estilo={serif(96, "#f2ead8")} />}
         </div>
       );
@@ -104,7 +104,7 @@ const titulos = (p: ExplicaProps): Bloco[] => {
     { de: c("valvula_chia") - 0.03, ate: c("erro_revela") - 0.05, render: (k, t, s) => (
       <div style={{ ...centro, opacity: 1 - s }}>
         <Passo n={4} k={k} />
-        <div style={{ ...anton(180), transform: `scale(${slam(k)}) translateX(${Math.sin(t * 40) * 4 * Math.max(0, 1 - k / 0.8)}px)` }}>CHIADO</div>
+        <div style={{ ...anton(180), transform: `scale(${slam(k)}) translateX(${Math.sin(t * 22) * 4 * Math.max(0, 1 - k / 0.8)}px)` }}>CHIADO</div>
         {t >= tExcesso - 0.05 ? <Mascara texto="solta só o excesso" k={t - tExcesso + 0.05} estilo={serif(92)} /> : <Mascara texto="é a válvula com pino" k={k - 0.2} estilo={serif(84, "#f2ead8")} />}
       </div>
     ) },
@@ -114,7 +114,7 @@ const titulos = (p: ExplicaProps): Bloco[] => {
       const entope = t >= c("valvula_entope") - 0.05;
       return (
         <div style={{ ...centro, opacity: 1 - s }}>
-          <div style={{ ...anton(190, VERMELHO), transform: `scale(${slam(k)}) translateX(${Math.sin(tr * 60) * 9 * Math.max(0, 1 - tr / 0.4)}px)` }}>O ERRO</div>
+          <div style={{ ...anton(190, VERMELHO), transform: `scale(${slam(k)}) translateX(${Math.sin(tr * 22) * 9 * Math.max(0, 1 - tr / 0.4)}px)` }}>O ERRO</div>
           {entope ? <Mascara texto="pode entupir a válvula" k={t - c("valvula_entope") + 0.05} estilo={serif(84, "#f2ead8")} /> : <Mascara texto="encher até a boca" k={k - 0.2} estilo={serif(92, "#f2ead8")} />}
         </div>
       );

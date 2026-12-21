@@ -86,7 +86,7 @@ const titulos = (p: ExplicaProps): Bloco[] => {
       const tr = t - c("parede_bloqueia");
       return (
         <div style={{ ...centro, opacity: 1 - s }}>
-          <div style={{ ...anton(190, VERMELHO), transform: `scale(${slam(k)}) translateX(${Math.sin(tr * 60) * 9 * Math.max(0, 1 - tr / 0.4)}px)` }}>O ERRO</div>
+          <div style={{ ...anton(190, VERMELHO), transform: `scale(${slam(k)}) translateX(${Math.sin(tr * 22) * 9 * Math.max(0, 1 - tr / 0.4)}px)` }}>O ERRO</div>
           {t >= c("roupa_cobre") - 0.05 ? <Mascara texto="ou roupa atrás" k={t - c("roupa_cobre") + 0.05} estilo={serif(100, "#f2ead8")} /> : <Mascara texto="colada na parede" k={k - 0.2} estilo={serif(96, "#f2ead8")} />}
         </div>
       );
@@ -100,7 +100,7 @@ const titulos = (p: ExplicaProps): Bloco[] => {
           {conta ? (
             <div style={{ ...anton(170, VERMELHO), transform: `scale(${slam(t - tConta + 0.05)})` }}>CONTA SOBE</div>
           ) : (
-            <div style={{ ...anton(180), transform: `scale(${slam(k)}) translate(${Math.sin(tr * 50) * 5}px, ${Math.cos(tr * 43) * 3}px)` }}>MOTOR</div>
+            <div style={{ ...anton(180), transform: `scale(${slam(k)}) translate(${Math.sin(tr * 22) * 5}px, ${Math.cos(tr * 22) * 3}px)` }}>MOTOR</div>
           )}
           {conta ? <Mascara texto="na conta de luz" k={t - tConta + 0.05} estilo={serif(92, "#f2ead8")} /> : <Mascara texto="trabalha mais" k={k - 0.2} estilo={serif(100, "#f2ead8")} />}
         </div>

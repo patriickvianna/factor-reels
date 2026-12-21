@@ -122,20 +122,19 @@ function camera(t: number, cue: (k: string) => number): Cam {
   const next = L[i + 1]?.at ?? s.at + 6;
   const fim = t >= cue("parte2") - 0.05; // no fim, sem corte espelhado: as cartelas precisam de calma
   const span = next - s.at;
-  const partes = fim ? 1 : Math.max(1, Math.ceil(span / 2.8));
+  const partes = 1; // câmera contínua na tomada inteira (GUT #328: o recomeço a cada 2,8 s fazia a câmera pular)
   const sub = Math.min(partes - 1, Math.floor(((t - s.at) / span) * partes));
   const t0 = s.at + (span / partes) * sub;
-  const k = easeOut((t - t0) / (s.dur ?? Math.min(2.8, span / partes + 0.6)));
+  const k = easeOut((t - t0) / (s.dur ?? span + 0.6));
   let c: Cam = { az: mix(s.a.az, s.b.az, k), el: mix(s.a.el, s.b.el, k), dist: mix(s.a.dist, s.b.dist, k), tx: mix(s.a.tx, s.b.tx, k), ty: mix(s.a.ty, s.b.ty, k) };
-  if (sub % 2 === 1) c = { ...c, az: -c.az * 0.9 + 0.15, dist: c.dist * 0.92 };
-  const punch = 1 - easeOut((t - t0) / 0.28);
-  c.dist *= 1 + 0.09 * punch;
+  const punch = 1 - easeOut((t - t0) / 0.5);
+  c.dist *= 1 + 0.035 * punch;
   for (const at of impactos(cue)) {
     const d = t - at;
     if (d >= 0 && d < 0.45) {
       const amp = (1 - d / 0.45) * 0.03;
-      c.az += Math.sin(t * 91) * amp;
-      c.el += Math.cos(t * 77) * amp * 0.7;
+      c.az += Math.sin(d * 9) * amp; // empurrão único e amortecido (antes seno de 91/s: chacoalho)
+      c.el += Math.sin(d * 7) * amp * 0.5;
     }
   }
   c.az += Math.sin(t * 0.4) * 0.025;
@@ -234,7 +233,7 @@ export const Fechadura3D: React.FC<{ cues: Record<string, number>; modo?: string
   // ---- giro do miolo ----
   const tremido = (at: number, amp: number, dur = 0.9) => {
     const d = t - at;
-    return d >= 0 && d < dur ? Math.sin(d * 26) * amp * (1 - d / dur) : 0;
+    return d >= 0 && d < dur ? Math.sin(d * 16) * amp * (1 - d / dur) : 0;
   };
   const gira = 1.25 * ramp(t, cue("cilindro_gira"), 0.8) * (1 - ramp(t, cue("chave_errada"), 0.4));
   const ang = gira + tremido(he + 1.55, 0.04) + tremido(cue("cilindro_tenta"), 0.035) + tremido(cue("cilindro_trava"), 0.04);

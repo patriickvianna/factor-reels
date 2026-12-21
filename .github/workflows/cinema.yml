@@ -152,6 +152,11 @@ jobs:
         run: bash remotion/join-explica.sh partes out/voz.wav out/final.mp4
       - name: Conferir, guardar como Release e avisar o Supabase
         run: /opt/venv-main/bin/python render/cinema.py entregar job/job.json out out/final.mp4
+      - name: Régua de fluidez do vídeo pronto (GUT #328; só avisa, não segura o Reels)
+        continue-on-error: true
+        run: |
+          python3 -m pip install -q opencv-python-headless numpy
+          python3 render/fluidez.py out/final.mp4 --regua || { echo "::warning::Reels com câmera aos trancos (mais de 0,6 por segundo): revisar a cena"; exit 1; }
       - name: Vídeo entregue → juntar a cena no main e apagar o ramo
         env: { CENA: "${{ needs.pegar.outputs.cena }}" }
         run: bash .github/scripts/cena-do-ramo.sh juntar
