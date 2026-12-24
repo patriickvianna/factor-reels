@@ -37,6 +37,12 @@ travessão, sem "descubra", "confira", "incrível", "imperdível", "nesse vídeo
    achados, vale_a_pena, comparativo, campanha e calendario exigem fonte. NUNCA "testei", "usei", "comprei" (o banco recusa): use
    "comparei os mais vendidos", "pelas avaliações". Campanha/cupom só com página que prove validade (fonte de cupons: GUT #320).
    Urgência só verdadeira. 1ª linha da legenda com "#publi · links de afiliado" quando citar produto.
+   FOTO DO PRODUTO (PTK 24/12): todo card que cita um produto leva "produto": <id da oferta> no slide (opportunities.id de
+   uma oferta pending/approved, ativa e com foto: select o.id, p.title, p.rating, p.sales_count from opportunities o join products p
+   on p.id = o.product_id where o.status in ('pending','approved') and p.active and p.image_url is not null and p.title ilike '%<tipo>%').
+   O card mostra a foto, a loja, a nota e os vendidos (sem preço). Achados e comparativo: um card por produto, mínimo 2 com
+   "produto"; vale_a_pena: 1+; problema_solucao: no card da solução. Card com personagem não mostra a foto: o produto vai num
+   card próprio. O banco recusa achados/comparativo/vale_a_pena sem isso.
    PERSONAGENS (PTK 18/12, GUT #315; regras em c.personagens = agent_guidelines_get('personagens')): a Cléo é a garota-propaganda
    da Factor, como a Lu do Magalu. Ponha a Cléo na maioria dos posts (capa ou último card) com o campo do slide
    "personagem": {"nome":"Cléo","pose":"<pose da lista>","fala":"<até 12 palavras, sem emoji>"}; sábado ela comanda o post.
